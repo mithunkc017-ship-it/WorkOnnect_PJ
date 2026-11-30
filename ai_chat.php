@@ -250,7 +250,7 @@ $_SESSION["ai_rl"][] = $now;
 $action = $in["action"] ?? "chat";
 $L = ["en" => "en", "kn" => "kn", "hi" => "hi"][$in["lang"] ?? "en"] ?? "en";
 
-if ($action == "reset") { unset($_SESSION["ai_flow"], $_SESSION["ai_last"], $_SESSION["ai_ctx"], $_SESSION["ai_pending"]); out(["ok" => true]); }
+if ($action == "reset") { unset($_SESSION["ai_flow"], $_SESSION["ai_last"], $_SESSION["ai_ctx"], $_SESSION["ai_pending"], $_SESSION["ai_h"]); out(["ok" => true]); }
 
 if ($action == "confirm_booking") {
     $tok = (string) ($in["token"] ?? ""); $p = $_SESSION["ai_pending"][$tok] ?? null;
@@ -452,13 +452,22 @@ if (mb_strlen($m) < 25 && preg_match('/^(hi|hello|hey|namaste|namaskara|good (mo
 if (preg_match('/^(thanks|thank you|thx|ok thanks|ಧನ್ಯವಾದ|शुक्रिया|धन्यवाद)/iu', $m)) reply(aitx("bye"), [], menu_chips($role));
 if (preg_match('/\b(time now|current time|current date|what(\'s| is)? the (time|date|day)|what time|what date|what day|today\'?s date|date today|day today|tell me the (time|date)|time please|date please)\b|ಸಮಯ ಎಷ್ಟು|ಈಗ ಸಮಯ|ಇಂದಿನ ದಿನಾಂಕ|ಇಂದು ಯಾವ ದಿನ|ದಿನಾಂಕ ಎಷ್ಟು|कितने बजे|समय क्या|आज की तारीख|आज कौन सा दिन|तारीख क्या/iu', $m)) reply(aitx("clock"), [["type" => "clock"]], menu_chips($role));
 if (has($m, ["developer", "developed", "who made", "who built", "who created", "who develop", "created this", "made this", "your team", "our team", "about team", "ಡೆವಲಪರ್", "ಅಭಿವೃದ್ಧಿ", "डेवलपर", "किसने बनाया", "किसने बनाई"])) {
-    $items = [];
-    foreach ([["Mithun K C", "mithun"], ["Pavan S K", "pavan"], ["Sachin M", "sachin"], ["Yashwanth P", "yashwanth"]] as $d) {
+    $ROLE = [
+        "pavan"     => ["en" => "Founder",            "kn" => "ಸಂಸ್ಥಾಪಕ",                 "hi" => "संस्थापक"],
+        "mithun"    => ["en" => "Co-founder",         "kn" => "ಸಹ-ಸಂಸ್ಥಾಪಕ",             "hi" => "सह-संस्थापक"],
+        "yashwanth" => ["en" => "CEO",                "kn" => "ಸಿಇಒ",                    "hi" => "सीईओ"],
+        "sachin"    => ["en" => "Director & Captain", "kn" => "ನಿರ್ದೇಶಕ ಮತ್ತು ಕ್ಯಾಪ್ಟನ್",  "hi" => "निदेशक और कैप्टन"],
+    ];
+    $EMO = ["pavan" => "👑", "mithun" => "🤝", "yashwanth" => "💼", "sachin" => "🧭"];
+    $items = []; $lines = "";
+    foreach ([["Pavan S K", "pavan"], ["Mithun K C", "mithun"], ["Yashwanth P", "yashwanth"], ["Sachin M", "sachin"]] as $i => $d) {
         $ph = null;
         foreach (["jpg", "jpeg", "png", "webp"] as $x) if (is_file(__DIR__ . "/team/" . $d[1] . "." . $x)) { $ph = "team/" . $d[1] . "." . $x; break; }
-        $items[] = ["name" => $d[0], "photo" => $ph];
+        $rl = $ROLE[$d[1]][$L] ?? $ROLE[$d[1]]["en"];
+        $items[] = ["name" => $d[0], "photo" => $ph, "role" => $rl, "emoji" => $EMO[$d[1]], "delay" => $i * 150];
+        $lines .= "\n" . $EMO[$d[1]] . " **" . $d[0] . "** · " . $rl;
     }
-    reply(aitx("dev"), [["type" => "team", "items" => $items]], menu_chips($role));
+    reply(aitx("dev") . "\n" . $lines . "\n\n✨ *WorkOnnect* ❤️", [["type" => "team", "items" => $items]], menu_chips($role));
 }
 
 /* 3. customer commands with a number (run before the FAQ so a worker's name can never trigger an FAQ) */
@@ -592,10 +601,12 @@ if (has($m, ["price", "cost", "estimate", "how much", "charge", "fee", "ಬೆ�
 $wantsFind = has($m, ["find", "search", "show", "need", "want", "looking", "near me", "nearby", "available", "worker", "verified", "best", "top", "ಬೇಕು", "ಹುಡುಕ", "चाहिए", "ढूँढ", "खोज"]);
 if ($cat || ($wantsFind && !has($m, ["booking"]))) {
     $verified = has($m, ["verified", "trusted", "ಪರಿಶೀಲಿತ", "वेरिफाइड", "सत्यापित"]);
+    // words that really mean "I want a worker" (so a general question like "best movie?" goes to the AI instead)
+    $workerish = has($m, ["worker", "workers", "service", "find", "search", "looking", "hire", "near me", "nearby", "nearest", "closest", "technician", "professional", "rated", "verified", "trusted", "ಹುಡುಕ", "ಬೇಕು", "ಹತ್ತಿರ", "चाहिए", "ढूँढ", "खोज", "नजदीक"]);
     if (!$cat && $role == "customer") x_name_search();
     if (!$cat && ($s = x_typo($m))) reply(xt("typo", [$s]), [], ["Find " . $s, "Estimate price for " . $s]);
     $cat = $cat ?: ($ctx["category"] ?? null);
-    if (!$cat && has($m, ["best", "top", "verified", "worker", "workers"])) {
+    if (!$cat && $workerish && has($m, ["best", "top", "verified", "worker", "workers", "rated"])) {
         // allow browsing top-rated workers across all categories when user asks "top rated workers"
         [$r, $c] = run("search_workers", ["verified_only" => $verified]);
         if ($r["count"]) {
@@ -604,17 +615,52 @@ if ($cat || ($wantsFind && !has($m, ["booking"]))) {
             reply("⭐ Top-rated workers across WorkOnnect:\n\n" . x_top_lines($r["workers"]) . "\n\n" . xt("found_tip"), [$c], $chips);
         }
     }
-    if (!$cat) reply(aitx("ask_cat"), [], cat_chips());
+    if (!$cat) {
+        if (!$workerish) x_fallback();   // general question -> AI / friendly reply
+        reply(aitx("ask_cat"), [], cat_chips());
+    }
     $loc = null;
     if (preg_match('/\b(?:in|near|around)\s+([a-z][a-z .]{2,24}?)(?:\s+(?:for|with|today|tomorrow|please|who|that|at|on|after|before|by)\b|[?.!,\d]|$)/i', $msg, $x) && !preg_match('/^(me|my|here|the|a)\b/i', trim($x[1]))) $loc = trim($x[1]);
     $slot = parse_slot($m);
-    [$r, $c] = run("search_workers", ["category" => $cat, "location" => $loc, "verified_only" => $verified, "slot" => $slot]);
-    $ctx = ["category" => $cat, "location" => $loc]; $_SESSION["ai_ctx"] = $ctx;
+
+    // "near me" / "nearby" -> use the saved profile location automatically
+    $near = has($m, ["near me", "nearby", "near by", "my area", "my location", "close to me", "around me", "closest", "nearest", "ನನ್ನ ಹತ್ತಿರ", "ಹತ್ತಿರ", "मेरे पास", "नजदीक", "आसपास"]);
+    $myloc = trim((string) col($u, ["location", "city", "area", "address"]));
+    $useProfile = (!$loc && $near && $myloc !== "");
+    $widened = false; $label = $loc;
+
+    if ($useProfile) {
+        $r = ["count" => 0]; $c = null;
+        foreach (near_parts($myloc) as $part) {
+            [$r, $c] = run("search_workers", ["category" => $cat, "location" => $part, "verified_only" => $verified, "slot" => $slot]);
+            if (!empty($r["count"])) { $label = $part; break; }
+        }
+        if (empty($r["count"])) {   // nobody in that area: widen the search
+            [$r, $c] = run("search_workers", ["category" => $cat, "location" => null, "verified_only" => $verified, "slot" => $slot]);
+            $widened = true; $label = $myloc;
+        }
+    } else {
+        [$r, $c] = run("search_workers", ["category" => $cat, "location" => $loc, "verified_only" => $verified, "slot" => $slot]);
+    }
+
+    $ctx = ["category" => $cat, "location" => $widened ? null : $label]; $_SESSION["ai_ctx"] = $ctx;
     if (!$r["count"]) reply(aitx("none", [$cat]), [], array_merge(["Find " . $cat . " (any area)"], array_slice(cat_chips(), 0, 3)));
-    $chips = []; foreach ($r["workers"] as $w) { if (count($chips) < 3) $chips[] = "Book worker #" . $w["index"] . " (" . explode(" ", $w["name"])[0] . ")"; }
+
+    $best = x_pick_best($r["workers"]);
+    $chips = [];
+    if ($near && $best) $chips[] = "Book worker #" . $best["index"] . " (" . explode(" ", (string) $best["name"])[0] . ")";
+    foreach ($r["workers"] as $w) {
+        if (count($chips) >= 3) break;
+        $cp = "Book worker #" . $w["index"] . " (" . explode(" ", (string) $w["name"])[0] . ")";
+        if (!in_array($cp, $chips, true)) $chips[] = $cp;
+    }
     $chips[] = "Show profile #1";
     if (!$verified) $chips[] = "Only verified " . $cat;
     $chips[] = "Estimate price for " . $cat;
+
+    if ($near) {   // summarized answer with a best pick
+        reply(x_best_pick($r["workers"], $cat, $label, $widened, $myloc === ""), [$c], $chips);
+    }
     reply(aitx("found", [$r["count"], $cat]) . ($loc ? " 📍 $loc" : "") . ($verified ? " ✔ verified only" : "") . "\n\n" . x_top_lines($r["workers"]) . "\n\n" . xt("found_tip"), [$c], $chips);
 }
 
