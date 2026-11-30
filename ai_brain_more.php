@@ -1,14 +1,14 @@
 <?php
 /* WorkOnnect AI - extra knowledge + per-role features. Loaded by ai_brain_extra.php (global scope).
-   Adds: x_more() (DB features + knowledge base), x_general_q(), x_llm2(). Nothing existing is changed. */
+   Adds: x_more() (DB features + knowledge base), x_general_q(), x_llm2(), nearby helpers. */
 
 /* ---------- small texts ---------- */
 function xm($k, $a = []) {
     global $L;
     static $S = [
-        "general_q" => ["en" => "🤔 That one is outside what I can answer right now. I'm best at WorkOnnect topics: finding workers, prices, bookings, payments, cancellations and home-repair tips. Try one of these 👇",
-                        "kn" => "🤔 ಇದಕ್ಕೆ ಈಗ ಉತ್ತರಿಸಲು ನನ್ನಿಂದ ಆಗುತ್ತಿಲ್ಲ. ನಾನು WorkOnnect ವಿಷಯಗಳಲ್ಲಿ ಉತ್ತಮ: ಕೆಲಸಗಾರರನ್ನು ಹುಡುಕುವುದು, ಬೆಲೆ, ಬುಕಿಂಗ್, ಪಾವತಿ ಮತ್ತು ಮನೆ ದುರಸ್ತಿ ಸಲಹೆಗಳು. ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ 👇",
-                        "hi" => "🤔 यह सवाल अभी मेरे दायरे से बाहर है। मैं WorkOnnect के विषयों में बेहतर हूँ: वर्कर ढूँढना, कीमत, बुकिंग, भुगतान और घर की मरम्मत के सुझाव। इनमें से कोई आज़माएँ 👇"],
+        "general_q" => ["en" => "🤔 I'm not sure about that one, but I'd love to help with WorkOnnect: finding workers (try *nearby electrician*), prices, bookings, payments, cancellations and home-repair tips. Try one of these 👇",
+                        "kn" => "🤔 ಇದರ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿಲ್ಲ, ಆದರೆ WorkOnnect ನಲ್ಲಿ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ: ಕೆಲಸಗಾರರನ್ನು ಹುಡುಕುವುದು (*nearby electrician* ಪ್ರಯತ್ನಿಸಿ), ಬೆಲೆ, ಬುಕಿಂಗ್, ಪಾವತಿ ಮತ್ತು ಮನೆ ದುರಸ್ತಿ ಸಲಹೆಗಳು. ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ 👇",
+                        "hi" => "🤔 इस बारे में मुझे पक्का नहीं पता, पर WorkOnnect में मदद कर सकता हूँ: वर्कर ढूँढना (*nearby electrician* आज़माएँ), कीमत, बुकिंग, भुगतान और घर की मरम्मत के सुझाव। इनमें से कोई आज़माएँ 👇"],
         "yn" => ["en" => "👍 Got it. What would you like to do next?", "kn" => "👍 ಸರಿ. ಮುಂದೆ ಏನು ಮಾಡೋಣ?", "hi" => "👍 ठीक है। आगे क्या करना चाहेंगे?"],
     ];
     $s = $S[$k][$L] ?? $S[$k]["en"] ?? $k;
@@ -155,7 +155,7 @@ function x_kb_table() {
 
     /* ===== EVERYONE: what can you do ===== */
     x_e($C, ["what can you do", "what do you do", "your features", "how can you help", "capabilities", "what all can"],
-        "🤖 For customers I can: find workers by service, area, time or name • show profiles • start a booking (you confirm) • estimate prices • show bookings, upcoming visits and spending • cancel with fee preview • explain payments, refunds, coupons, wallet and safety • give quick home-repair tips • do quick maths.",
+        "🤖 For customers I can: find workers by service, area (or *nearby* using your profile area), time or name • pick the best one for you • show profiles • start a booking (you confirm) • estimate prices • show bookings, upcoming visits and spending • cancel with fee preview • explain payments, refunds, coupons, wallet and safety • give quick home-repair tips • do quick maths.",
         ["c" => ["Find an electrician near me", "Show my bookings", "Upcoming bookings", "How much did I spend?"]]),
     x_e($W, ["what can you do", "what do you do", "your features", "how can you help", "capabilities", "what all can"],
         "🤖 For workers I can: show new requests, today's and tomorrow's jobs, next job • earnings, pending payout and performance • update availability • profile tips • price benchmarks • explain commission, payouts, verification and reviews • quick maths.",
@@ -187,6 +187,20 @@ function x_kb_table() {
         "😄 I'm an AI assistant, so no age or address, but I'm always online for WorkOnnect questions!"),
     x_e($ALL, ["about us", "about workonnect", "what is this app", "what is this website", "tell me about workonnect"],
         "ℹ️ **WorkOnnect** is a local-services marketplace in India: customers find and book verified electricians, plumbers, painters, carpenters, cleaners, drivers, mechanics and AC technicians, then track and pay on the job page. Workers get jobs, manage availability and earnings."),
+
+    /* ===== friendly conversation ===== */
+    x_e($ALL, ["i am bored", "i'm bored", "bored"],
+        "😄 Let's fix that! Want a joke, a quick maths challenge, or help with a home task? Try *tell me a joke* or *20% of 850*."),
+    x_e($ALL, ["i am sad", "i'm sad", "feeling sad", "feeling low", "i am tired", "i'm tired", "i am stressed", "i'm stressed"],
+        "💛 I'm sorry you're feeling that way. Take a deep breath and a short break. If a house chore is stressing you, I can find a verified worker so you don't have to handle it yourself."),
+    x_e($ALL, ["motivate me", "motivation", "inspire me", "quote for today"],
+        "🌟 Small steps every day add up to big results. Keep going, you're doing better than you think!"),
+    x_e($ALL, ["happy birthday", "congratulations", "congrats", "happy diwali", "happy new year", "happy ugadi", "festival wishes"],
+        "🎉 Wonderful! Wishing you joy and good times. Anything I can help you with today?"),
+    x_e($ALL, ["tell me something", "fun fact", "interesting fact", "did you know"],
+        "💡 Fun fact: a licensed electrician always switches off the main MCB before touching any wiring. It's the single biggest home-safety habit!"),
+    x_e($ALL, ["can you help me", "i need help", "need your help", "help me please"],
+        "🤝 Of course! Tell me what you need, for example *nearby electrician*, *show my bookings* or *estimate a plumbing job*."),
 
     /* ===== DIY / safety tips (only when asked as a how/why question) ===== */
     x_e($ALL, ["mcb", "tripping", "trips", "short circuit", "sparks", "spark", "shock", "fuse", "switch hot", "wiring", "flickering", "flicker"],
@@ -354,6 +368,65 @@ function x_general_q($m, $role) {
         reply(xm("general_q"), [], menu_chips($role));
 }
 
+/* ---------- nearby search helpers ---------- */
+/* "12, 3rd Cross, Indiranagar, Bengaluru" -> try the full text first, then each part */
+function near_parts($loc) {
+    $p = [trim((string) $loc)];
+    foreach (preg_split('/[,;\/|]+/u', (string) $loc) as $x) {
+        $x = trim($x);
+        if (mb_strlen($x) >= 3 && !preg_match('/^\d+$/', $x)) $p[] = $x;
+    }
+    return array_values(array_unique(array_filter($p)));
+}
+
+/* best worker = available + verified + rating + experience */
+function x_pick_best($ws) {
+    $best = null; $bs = -1;
+    foreach ((array) $ws as $w) {
+        $s = (!empty($w["available"]) ? 3 : 0) + (!empty($w["verified"]) ? 2 : 0) + (float) ($w["rating"] ?? 0) + min((int) ($w["jobs_done"] ?? 0), 50) / 25;
+        if ($s > $bs) { $bs = $s; $best = $w; }
+    }
+    return $best;
+}
+
+/* summary + best pick (English / ಕನ್ನಡ / हिन्दी) */
+function x_best_pick($ws, $cat, $label, $widened, $noLoc) {
+    global $L;
+    $T = [
+        "en" => ["best" => "Best pick", "why" => "Why", "rate" => "Rate", "hours" => "Hours", "all" => "All options", "rating" => "top rating", "jobs" => "completed jobs", "ver" => "ID-verified", "avail" => "available now",
+                 "noloc" => "📍 I couldn't find an area in your profile, so here are the top-rated **%1\$s** workers overall. Add your area in **Settings**, or say *%1\$s in Indiranagar*.",
+                 "wide" => "📍 No **%1\$s** found in **%2\$s** right now, so I'm showing the best across WorkOnnect.",
+                 "using" => "📍 Using your profile area **%2\$s**, I found **%3\$d** **%1\$s** option(s)."],
+        "kn" => ["best" => "ಅತ್ಯುತ್ತಮ ಆಯ್ಕೆ", "why" => "ಕಾರಣ", "rate" => "ದರ", "hours" => "ಸಮಯ", "all" => "ಎಲ್ಲಾ ಆಯ್ಕೆಗಳು", "rating" => "ಉತ್ತಮ ರೇಟಿಂಗ್", "jobs" => "ಪೂರ್ಣಗೊಂಡ ಕೆಲಸಗಳು", "ver" => "ಗುರುತು ಪರಿಶೀಲಿತ", "avail" => "ಈಗ ಲಭ್ಯ",
+                 "noloc" => "📍 ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಪ್ರದೇಶ ಸಿಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಒಟ್ಟಾರೆ ಅತ್ಯುತ್ತಮ **%1\$s** ಕೆಲಸಗಾರರನ್ನು ತೋರಿಸುತ್ತಿದ್ದೇನೆ. **Settings** ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ರದೇಶ ಸೇರಿಸಿ.",
+                 "wide" => "📍 **%2\$s** ನಲ್ಲಿ ಈಗ **%1\$s** ಸಿಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲೆಡೆಯ ಅತ್ಯುತ್ತಮರನ್ನು ತೋರಿಸುತ್ತಿದ್ದೇನೆ.",
+                 "using" => "📍 ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪ್ರದೇಶ **%2\$s** ಆಧರಿಸಿ **%3\$d** **%1\$s** ಆಯ್ಕೆಗಳು ಸಿಕ್ಕಿವೆ."],
+        "hi" => ["best" => "सबसे अच्छा चुनाव", "why" => "कारण", "rate" => "दर", "hours" => "समय", "all" => "सभी विकल्प", "rating" => "शानदार रेटिंग", "jobs" => "पूरे किए गए काम", "ver" => "ID सत्यापित", "avail" => "अभी उपलब्ध",
+                 "noloc" => "📍 आपकी प्रोफ़ाइल में क्षेत्र नहीं मिला, इसलिए सबसे अच्छे **%1\$s** वर्कर दिखा रहा हूँ। **Settings** में अपना क्षेत्र जोड़ें।",
+                 "wide" => "📍 **%2\$s** में अभी कोई **%1\$s** नहीं मिला, इसलिए पूरे WorkOnnect के सबसे अच्छे दिखा रहा हूँ।",
+                 "using" => "📍 आपकी प्रोफ़ाइल के क्षेत्र **%2\$s** के आधार पर **%3\$d** **%1\$s** विकल्प मिले।"],
+    ];
+    $t = $T[$L] ?? $T["en"];
+    $b = x_pick_best($ws);
+    $why = [];
+    if ($b["rating"] !== null) $why[] = $t["rating"] . " ⭐ " . $b["rating"];
+    if ((int) $b["jobs_done"] > 0) $why[] = (int) $b["jobs_done"] . " " . $t["jobs"];
+    if (!empty($b["verified"])) $why[] = $t["ver"] . " ✔";
+    if (!empty($b["available"])) $why[] = $t["avail"] . " 🟢";
+
+    $o = "";
+    if ($noLoc) $o .= vsprintf($t["noloc"], [$cat]) . "\n\n";
+    elseif ($widened) $o .= vsprintf($t["wide"], [$cat, $label]) . "\n\n";
+    elseif ($label) $o .= vsprintf($t["using"], [$cat, $label, count($ws)]) . "\n\n";
+
+    $o .= "🏆 **" . $t["best"] . ": " . str_replace("*", "", (string) $b["name"]) . "**" . (!empty($b["verified"]) ? " ✔" : "") . " (#" . $b["index"] . ")\n";
+    if ($why) $o .= $t["why"] . ": " . implode(" · ", $why) . "\n";
+    if (!empty($b["rate"])) $o .= "💰 " . $t["rate"] . ": ₹" . $b["rate"] . "\n";
+    if (!empty($b["hours"])) $o .= "🕒 " . $t["hours"] . ": " . $b["hours"] . "\n";
+    if (count($ws) > 1) $o .= "\n**" . $t["all"] . ":**\n" . x_top_lines($ws);
+    return $o . "\n\n" . xt("found_tip");
+}
+
 /* ---------- better online AI: remembers the last turns, knows platform facts ---------- */
 function x_llm2($msg) {
     global $role, $L, $u;
@@ -365,6 +438,9 @@ function x_llm2($msg) {
         . "Platform facts: cancelling is free until a worker accepts, then 5% (min 20 rupees) or 20% (min 50 rupees) within 24h or when the worker is on the way; payment is on the job page after work; referral bonus is 50 rupees each; commission is deducted from workers' paid jobs. "
         . "You cannot search, book, cancel or change anything yourself: tell the user to type commands like 'Find an electrician', 'Show my bookings' or 'Estimate a plumbing job'. "
         . "Never invent worker names, prices, booking details or policies beyond the facts above. For electrical, gas or structural danger advise a professional and 112. Never ask for OTPs, passwords or card details.";
+    $ploc = trim((string) col($u, ["location", "city", "area", "address"]));
+    if ($ploc !== "") $sys .= " The user's saved area is $ploc.";
+    $sys .= " Chat warmly and naturally like a friendly assistant. Answer small talk and general questions directly. If they want a nearby worker, tell them to say for example 'nearby electrician'.";
     $hist = array_slice((array) ($_SESSION["ai_h"] ?? []), -6);
     $hist[] = ["role" => "user", "content" => mb_substr((string) $msg, 0, 600)];
     $ch = curl_init("https://api.anthropic.com/v1/messages");
@@ -384,3 +460,4 @@ function x_llm2($msg) {
     $_SESSION["ai_h"] = array_slice($h, -8);
     return $t;
 }
+

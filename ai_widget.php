@@ -172,6 +172,48 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 
 /* phones */
 @media(max-width:560px){#wai .wai-win{inset:0;width:100%;height:100%;border-radius:0}#wai .wai-fab{right:14px;bottom:14px}}
+
+
+/* ===== Animated team card ===== */
+.wk-team-title{font-weight:700;font-size:13px;margin:6px 0 2px;opacity:0;animation:wkFade .5s .05s forwards}
+.wk-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+
+.wk-member{position:relative;overflow:hidden;text-align:center;padding:14px 8px 12px;border-radius:16px;
+  color:#fff;background:linear-gradient(135deg,#6a11cb,#2575fc);
+  box-shadow:0 6px 18px rgba(37,117,252,.35);
+  opacity:0;transform:translateY(24px) scale(.9);
+  animation:wkIn .6s cubic-bezier(.2,.9,.3,1.2) forwards;
+  transition:transform .25s, box-shadow .25s}
+.wk-member:nth-child(2){background:linear-gradient(135deg,#f7971e,#ff512f)}
+.wk-member:nth-child(3){background:linear-gradient(135deg,#11998e,#38ef7d)}
+.wk-member:nth-child(4){background:linear-gradient(135deg,#ee0979,#ff6a00)}
+.wk-member:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+
+/* light shine sweeping across the card */
+.wk-member::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.38),transparent);
+  animation:wkShine 3.2s ease-in-out infinite;animation-delay:1.2s}
+
+.wk-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 8px;
+  border:3px solid #fff;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.2);font-size:26px;font-weight:700;
+  animation:wkFloat 3s ease-in-out infinite}
+.wk-name{font-weight:700;font-size:14px;line-height:1.2}
+.wk-role{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.24);font-size:11px;letter-spacing:.3px}
+
+.wk-foot{grid-column:1/-1;text-align:center;font-size:12px;opacity:0;animation:wkFade .6s .9s forwards}
+.wk-heart{display:inline-block;animation:wkBeat 1.2s ease-in-out infinite}
+
+@keyframes wkIn{to{opacity:1;transform:none}}
+@keyframes wkFade{to{opacity:1}}
+@keyframes wkShine{0%{left:-120%}60%,100%{left:160%}}
+@keyframes wkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes wkBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+@media (prefers-reduced-motion:reduce){
+  .wk-member,.wk-avatar,.wk-member::after,.wk-heart{animation:none!important;opacity:1;transform:none}
+}
 </style>
 
 <button class="wai-fab" id="waiFab" aria-label="Open WorkOnnect AI"><span class="tip" id="waiTip" role="status"><b id="waiTipT"></b><i id="waiTipX" role="button" aria-label="Close">×</i></span>
@@ -311,9 +353,11 @@ function card(c){var d=h("div","wai-card");
  else if(c.type=="stats"){d.appendChild(h("h4",0,String(c.title).replace(/^Earnings/,tr("Earnings")).replace(" · all time"," · "+(lang=="en"?"all time":lang=="kn"?"ಒಟ್ಟು":"कुल")).replace(/^Profile strength$|^This month$/,function(x){return tr(x)})));
   c.rows.forEach(function(r){var x=h("div","wai-row"),v=String(r[1]).split(", ").map(tr).join(", ");x.append(h("span",0,tr(r[0])),h("b",0,v));d.appendChild(x)})}
  else if(c.type=="cancel"){d.appendChild(h("h4",0,tr("Cancel")+" #"+c.job_id+" · "+c.title));d.appendChild(h("div","wai-note",c.fee?tr("A cancellation fee of ₹")+c.fee+" "+tr("applies."):tr("No cancellation fee applies.")));var a=h("a","wai-btn p",tr("Continue on job page"));a.href="job.php?id="+c.job_id;a.style.marginTop="8px";d.appendChild(a)}
- else if(c.type=="team"){d.appendChild(h("h4",0,tr("Meet the developers")));var g=h("div","wai-team");c.items.forEach(function(q){var t=h("div","wai-dev"),pc=h("div","wai-dpic");
-  if(q.photo){var im=h("img");im.src=q.photo;im.alt=q.name;im.onerror=function(){im.remove();pc.textContent=q.name[0]};pc.appendChild(im)}else pc.textContent=q.name[0];
-  t.append(pc,h("b",0,q.name),h("small",0,tr("Developer")));g.appendChild(t)});d.appendChild(g)}
+ else if(c.type=="team"){d.appendChild(h("h4",0,tr("Meet the developers")));var g=h("div","wk-team");
+  c.items.forEach(function(q,i){var t=h("div","wk-member"),pc;t.style.animationDelay=(q.delay!=null?q.delay:i*150)+"ms";
+   if(q.photo){pc=h("img","wk-avatar");pc.src=q.photo;pc.alt=q.name;pc.onerror=function(){var f=h("div","wk-avatar",q.name[0]);pc.replaceWith(f)}}else pc=h("div","wk-avatar",q.name[0]);
+   t.append(pc,h("div","wk-name",q.name),h("div","wk-role",(q.emoji?q.emoji+" ":"")+(q.role||tr("Developer"))));g.appendChild(t)});
+  var ft=h("div","wk-foot");ft.innerHTML='Built with <span class="wk-heart">❤️</span> by Team WorkOnnect';g.appendChild(ft);d.appendChild(g)}
  else if(c.type=="clock"){d.className="wai-card wai-clock";var cl=h("div","wk-l"),tm=h("div","wk-t"),dt=h("div","wk-d"),ch=h("div","wk-c");cl.append(tm,dt,ch);
   var ticks="";for(var q=0;q<12;q++)ticks+='<line class="tk" x1="50" y1="6" x2="50" y2="'+(q%3?9:12)+'" transform="rotate('+q*30+' 50 50)"/>';
   var an=h("div","wk-a");an.innerHTML='<svg viewBox="0 0 100 100"><circle class="wk-f" cx="50" cy="50" r="46"/>'+ticks+'<line class="hh" x1="50" y1="50" x2="50" y2="29"/><line class="mh" x1="50" y1="50" x2="50" y2="17"/><line class="sh" x1="50" y1="56" x2="50" y2="12"/><circle class="dot" cx="50" cy="50" r="3"/></svg>';
@@ -331,16 +375,20 @@ function wrap(n){var m=h("div","wai-m a");m.style.maxWidth="100%";m.appendChild(
 
 function post(b){return fetch("ai_chat.php",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":CSRF},body:JSON.stringify(b),credentials:"same-origin"}).then(function(r){return r.json()}).catch(function(){return{error:u("neterr")}})}
 
-/* ---------- voice output: local voice first, online voice if the device has none (needed for Kannada on most PCs) ---------- */
+/* ---------- voice output: male / natural voice first, online voice if the device has none (needed for Kannada on most PCs) ---------- */
 var VOICES=[],warned={},aud=null,spkToken=0;function loadV(){VOICES=window.speechSynthesis?speechSynthesis.getVoices():[]}
 if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
 var EMO=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}\u{2B50}]/gu;
+var MALE=/(prabhat|ravi|madhur|gagan|hemant|rishi|guy|david|mark|james|daniel|alex|male)/i,
+    FEM=/(neerja|swara|heera|sapna|kalpana|veena|lekha|priya|aria|jenny|samantha|zira|susan|anu|female)/i,
+    NAT=/(natural|online|neural)/i;
+function isMale(v){return !!v&&MALE.test(v.name)&&!FEM.test(v.name)}
 function pickVoice(){var l=LC[lang].toLowerCase(),pre=l.split("-")[0];
  var pool=VOICES.filter(function(v){return v.lang.toLowerCase().replace("_","-")==l});
  if(!pool.length)pool=VOICES.filter(function(v){return v.lang.toLowerCase().indexOf(pre)==0});
  if(!pool.length&&lang=="en")pool=VOICES.filter(function(v){return /^en/i.test(v.lang)});
- var best=/(natural|online|neural)/i,soft=/(neerja|swara|heera|sapna|kalpana|veena|lekha|priya|aria|jenny|samantha|google|female|ravi)/i;
- return pool.filter(function(v){return best.test(v.name)&&soft.test(v.name)})[0]||pool.filter(function(v){return best.test(v.name)})[0]||pool.filter(function(v){return soft.test(v.name)})[0]||pool[0]||null}
+ function sc(v){var s=0;if(NAT.test(v.name))s+=6;if(MALE.test(v.name))s+=8;if(FEM.test(v.name))s-=10;if(/google/i.test(v.name))s+=1;return s}
+ return pool.slice().sort(function(a,b){return sc(b)-sc(a)})[0]||null}
 function prep(t){var w={en:["rupees","number"],kn:["ರೂಪಾಯಿ","ಸಂಖ್ಯೆ"],hi:["रुपये","नंबर"]}[lang];
  return String(t).replace(/\*/g,"").replace(EMO,"").replace(/•/g,", ").replace(/₹\s?(\d[\d,]*)/g,"$1 "+w[0]).replace(/#(\d+)/g,w[1]+" $1").replace(/\s*\n+\s*/g,". ").replace(/\s+/g," ").trim()}
 function setSpeaking(v){speaking=v;spkB.classList.toggle("on",v||speak);sendUI()}
@@ -350,13 +398,13 @@ function chunkText(text,max){var out=[];(text.match(/[^.!?।]+[.!?।]*/g)||[te
 function playOnline(text,tok){var q=chunkText(text,170),i=0;setSpeaking(true);
  function fail(){if(tok!=spkToken)return;setSpeaking(false);toast(u("voicefail"))}
  (function next(){if(tok!=spkToken)return;if(i>=q.length){setSpeaking(false);return}
-  var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang+"&q="+encodeURIComponent(q[i++]));aud=a;a.playbackRate=.95;a.onended=next;a.onerror=fail;
+  var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang+"&q="+encodeURIComponent(q[i++]));aud=a;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=.88;a.onended=next;a.onerror=fail;
   var p=a.play();if(p&&p.catch)p.catch(fail)})()}
 function say(t,force){if(!(speak||force||viaVoice))return;stopSpeak();var text=prep(t);if(!text)return;var tok=spkToken,v=window.speechSynthesis?pickVoice():null;
  if(!v&&lang!="en"){if(!warned[lang]){warned[lang]=1;toast(u("online"))}playOnline(text,tok);return}
  if(!window.speechSynthesis)return;
  var parts=(text.match(/[^.!?।]+[.!?।]*/g)||[text]).map(function(s){return s.trim()}).filter(Boolean);
- parts.forEach(function(p,idx){var x=new SpeechSynthesisUtterance(p);x.lang=v?v.lang:LC[lang];if(v)x.voice=v;x.rate=lang=="en"?.95:.9;x.pitch=1.05;x.volume=1;
+ parts.forEach(function(p,idx){var x=new SpeechSynthesisUtterance(p);x.lang=v?v.lang:LC[lang];if(v)x.voice=v;x.rate=lang=="en"?.97:.92;x.pitch=isMale(v)?.95:.78;x.volume=1;
   if(idx==0)x.onstart=function(){if(tok==spkToken)setSpeaking(true)};
   if(idx==parts.length-1)x.onend=x.onerror=function(){if(tok==spkToken)setSpeaking(false)};
   speechSynthesis.speak(x)})}
@@ -388,7 +436,7 @@ if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{rec=new SR();rec.interimR
  mic.onclick=function(){if(mic.classList.contains("rec")){rec.stop();return}stopSpeak();try{rec.lang=LC[lang];rec.start()}catch(e){}}}
 
 /* ---------- language switch ---------- */
-function applyLang(){$("waiTip").textContent=u("tip",NAME);$("waiSub").textContent=u("sub");$("waiBarL").textContent=u("bar");tx.placeholder=u("ph");$("waiFoot").textContent=u("foot");
+function applyLang(){$("waiTipT").textContent=u("tip",NAME);$("waiSub").textContent=u("sub");$("waiBarL").textContent=u("bar");tx.placeholder=u("ph");$("waiFoot").textContent=u("foot");
  sendUI();$("waiNew").title=$("waiNew").ariaLabel=u("newc");$("waiClose").title=$("waiClose").ariaLabel=u("close");mic.title=mic.ariaLabel=u("lis").replace("…","");spkUI();
  root.querySelectorAll(".lg button").forEach(function(x){x.classList.toggle("on",x.dataset.l==lang)});if(rec)rec.lang=LC[lang]}
 root.querySelectorAll(".lg button").forEach(function(b){b.onclick=function(){if(lang==b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem("wai_lang",lang)}catch(e){}stopSpeak();applyLang();
@@ -414,7 +462,7 @@ setTimeout(tipShow,2500);setInterval(tipShow,60000);
 
 /* hide the old floating "Chat" button so this assistant takes its place */
 var oldCb=document.getElementById("cb");if(oldCb)oldCb.style.display="none";
-// applyLang();
+applyLang();
 tipText();
 try{hist=JSON.parse(sessionStorage.getItem(KEY)||"[]")}catch(e){hist=[]}
 if(hist.length){box.innerHTML="";hist.forEach(function(m){bubble(m.r=="u"?"user":"assistant",m.t,false,m.ts||"")})}else welcome();
