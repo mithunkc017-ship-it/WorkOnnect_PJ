@@ -35,10 +35,10 @@ ob_start();
 head($w["name"]);
 $pageHead = ob_get_clean();
 
-// Remove the top menu buttons for everyone (logged in or not) and keep only the logo
+// Remove the whole top bar (logo + menu) and show only a Back button
 $pageHead = preg_replace(
     '#<nav\b[^>]*>.*?</nav>#s',
-    '<nav aria-label="Page header"><a class="logo" href="index.php">Work<span>onnect</span></a></nav>',
+    '<div class="wp-topbar"><a class="wp-back" href="workers.php" onclick="if(history.length>1){history.back();return false}"><span class="material-icons">arrow_back</span> Back</a></div>',
     $pageHead,
     1
 );
@@ -47,8 +47,28 @@ echo $pageHead;
 $wkInitial = function_exists("mb_substr")
     ? mb_strtoupper(mb_substr((string) $w["name"], 0, 1))
     : strtoupper(substr((string) $w["name"], 0, 1));
+$hasPhoto = !empty($w["photo"]) && is_file(__DIR__ . "/" . $w["photo"]);
 ?>
 <style>
+/* ===== Back button (replaces the top Workonnect bar) ===== */
+.wp-topbar { max-width: 820px; margin: 16px auto 0; padding: 0 clamp(12px, 3vw, 20px); }
+.wp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px 9px 12px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .3);
+    transition: background .2s ease, transform .2s ease;
+}
+.wp-back .material-icons { font-size: 18px; }
+.wp-back:hover { background: #1d4ed8; transform: translateX(-3px); }
+
 /* ===== Worker profile – simple, compact, blue theme ===== */
 .wk-profile {
     /* Change this one colour to re-theme the whole page. */
@@ -72,14 +92,6 @@ $wkInitial = function_exists("mb_substr")
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes wk-ping-g {
-    0%   { box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
-    100% { box-shadow: 0 0 0 7px rgba(34,197,94,0); }
-}
-@keyframes wk-ping-r {
-    0%   { box-shadow: 0 0 0 0 rgba(239,68,68,.4); }
-    100% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
-}
 
 /* ---------- hero ---------- */
 .wk-profile .wk-hero {
@@ -92,64 +104,89 @@ $wkInitial = function_exists("mb_substr")
     overflow: hidden;
     animation: wk-fade-up .4s ease both;
 }
-.wk-profile .wk-head {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    padding: 22px clamp(16px, 3vw, 26px) 0;
+
+/* ---------- new profile header (photo left, details right) ---------- */
+html body .wk-profile .wp-head {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 26px !important;
+    padding: 28px clamp(18px, 3vw, 30px) 24px !important;
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff 60%, #fdf2f8);
+    border-bottom: 1px solid var(--wk-line);
 }
-.wk-profile .wk-avatar {
-    flex: 0 0 auto;
-    width: 76px;
-    height: 76px;
+html body .wk-profile .wp-photo {
+    position: relative !important;
+    flex: 0 0 120px !important;
+    width: 120px !important;
+    height: 120px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 5px solid #fff !important;
+    background: #fff;
+    box-shadow: 0 0 0 3px #6366f1, 0 10px 26px rgba(79, 70, 229, .3) !important;
+}
+html body .wk-profile .wp-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    display: block !important;
+    margin: 0 !important;
+}
+html body .wk-profile .wp-letter {
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
-    border: 3px solid #fff;
-    box-shadow: 0 0 0 2px var(--wk-mid);
-    object-fit: cover;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.9rem;
-    font-weight: 700;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
     color: #fff;
-    background: linear-gradient(135deg, var(--wk-a), var(--wk-b));
+    font-size: 48px;
+    font-weight: 700;
 }
-.wk-profile .wk-id { min-width: 0; }
-.wk-profile .wk-id h2 {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 6px;
-    font-size: clamp(1.25rem, 3.2vw, 1.55rem);
-    letter-spacing: -.01em;
-    line-height: 1.25;
+html body .wk-profile .wp-dot {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+}
+.wk-profile .wp-dot.on  { background: #22c55e; }
+.wk-profile .wp-dot.off { background: #ef4444; }
+
+html body .wk-profile .wp-info { flex: 1 !important; min-width: 0 !important; text-align: left !important; }
+html body .wk-profile .wp-name {
+    margin: 0 0 8px !important;
+    font-size: clamp(1.5rem, 3.5vw, 2rem) !important;
+    font-weight: 800;
     color: var(--wk-ink);
+    line-height: 1.15;
 }
-.wk-profile .wk-id h2 .material-icons { color: var(--wk-a); }
-.wk-profile .wk-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-}
-.wk-profile .wk-chip {
+html body .wk-profile .wp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+html body .wk-profile .wp-chips  { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+html body .wk-profile .wp-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 11px;
+    padding: 5px 14px;
     border-radius: 999px;
-    font-size: .82rem;
+    background: #fff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+    font-size: .88rem;
     font-weight: 600;
-    color: var(--wk-a);
-    background: var(--wk-soft);
-    border: 1px solid var(--wk-mid);
 }
-.wk-profile .wk-chip.wk-status { color: var(--wk-ink); background: #fff; border-color: var(--wk-line); }
-.wk-profile .dot-green { animation: wk-ping-g 2s ease-out infinite; }
-.wk-profile .dot-red   { animation: wk-ping-r 2.6s ease-out infinite; }
-.wk-profile .wk-rating { margin: 8px 0 0; font-size: .9rem; color: var(--wk-muted); }
-.wk-profile .wk-rating .material-icons { color: #f59e0b; }
+html body .wk-profile .wp-chip .material-icons { font-size: 16px; }
+html body .wk-profile .wp-chip.g { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+html body .wk-profile .wp-chip.r { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+html body .wk-profile .wp-rate   { margin: 0; color: var(--wk-muted); font-size: .95rem; }
+html body .wk-profile .wp-rate b { color: var(--wk-ink); }
+html body .wk-profile .wp-rate .material-icons { color: #f59e0b; }
 
 .wk-profile .wk-body { padding: 16px clamp(16px, 3vw, 26px) 22px; }
 .wk-profile .wk-bio {
@@ -362,8 +399,10 @@ $wkInitial = function_exists("mb_substr")
     outline-offset: 2px;
 }
 @media (max-width: 640px) {
-    .wk-profile .wk-head { flex-direction: column; text-align: center; gap: 10px; }
-    .wk-profile .wk-id h2, .wk-profile .wk-chips { justify-content: center; }
+    html body .wk-profile .wp-head { flex-direction: column !important; text-align: center !important; gap: 14px !important; }
+    html body .wk-profile .wp-info { text-align: center !important; }
+    html body .wk-profile .wp-badges,
+    html body .wk-profile .wp-chips { justify-content: center; }
     .wk-profile .wk-actions { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -376,32 +415,29 @@ $wkInitial = function_exists("mb_substr")
 
 <div class="wk-profile">
 <div class="card wk-hero">
-<div class="wk-head">
-<?php if ($w["photo"]) {
-    echo '<img class="wk-avatar" src="' . e($w["photo"]) . '" alt="' . e($w["name"]) . '">';
-} else {
-    echo '<span class="wk-avatar" aria-hidden="true">' . e($wkInitial) . "</span>";
-} ?>
-<div class="wk-id">
-<h2><span class="material-icons mi">engineering</span> <?= e(
-    $w["name"],
-) ?> <?= badge($w["verified"]) ?> <?= top($w["r"], $w["rc"]) ?> <?= level(
-     $w["done"],
-     $w["r"],
- ) ?></h2>
-<div class="wk-chips"><span class="wk-chip"><?= e($w["skill"]) ?></span><span class="wk-chip wk-status"><?= $w[
-    "available"
-]
-    ? '<span class="dot-green"></span> Available'
-    : '<span class="dot-red"></span> Busy' ?></span></div>
-<p class="wk-rating">Rating: <b><?= $w["r"]
-    ? $w["r"] .
-        ' <span class="material-icons mi-xs">star</span> (' .
-        $w["rc"] .
-        " reviews)"
-    : "No reviews yet" ?></b></p>
+
+<div class="wp-head">
+  <div class="wp-photo">
+    <?php if ($hasPhoto) {
+        echo '<img src="' . e($w["photo"]) . '" alt="' . e($w["name"]) . '">';
+    } else {
+        echo '<span class="wp-letter">' . e($wkInitial) . "</span>";
+    } ?>
+    <i class="wp-dot <?= $w["available"] ? "on" : "off" ?>"></i>
+  </div>
+  <div class="wp-info">
+    <h2 class="wp-name"><?= e($w["name"]) ?></h2>
+    <div class="wp-badges"><?= badge($w["verified"]) ?> <?= top($w["r"], $w["rc"]) ?> <?= level($w["done"], $w["r"]) ?></div>
+    <div class="wp-chips">
+      <span class="wp-chip"><span class="material-icons">handyman</span> <?= e($w["skill"]) ?></span>
+      <span class="wp-chip <?= $w["available"] ? "g" : "r" ?>"><?= $w["available"] ? "Available" : "Busy" ?></span>
+    </div>
+    <p class="wp-rate"><?= $w["r"]
+        ? "<b>" . $w["r"] . '</b> <span class="material-icons">star</span> (' . (int) $w["rc"] . ((int) $w["rc"] == 1 ? " review)" : " reviews)")
+        : "No reviews yet" ?></p>
+  </div>
 </div>
-</div>
+
 <div class="wk-body">
 <p class="wk-bio"><?= e($w["bio"]) ?></p>
 <div class="wk-info">
