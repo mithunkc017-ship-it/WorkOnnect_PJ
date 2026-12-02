@@ -823,6 +823,14 @@ main > *{animation:fadeUp .5s ease both}
 .dark .quote{background:linear-gradient(90deg,rgba(255,109,0,.06),transparent)}
 .dark .hero{background:linear-gradient(135deg,#0a2e38,#1a4a58,#1e5e6e)}
 
+
+nav a[href="logout.php"]{color:#8b0000!important}
+nav a[href="logout.php"] .material-icons{color:#e11d1d!important}
+nav a[href="logout.php"]:hover{background:#fde8e8!important;color:#8b0000!important}
+body.dark nav a[href="logout.php"]{color:#ff8a8a!important}
+body.dark nav a[href="logout.php"] .material-icons{color:#ff5c5c!important}
+body.dark nav a[href="logout.php"]:hover{background:rgba(255,92,92,.15)!important}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media(max-width:860px){
   nav{flex-wrap:wrap;padding:10px 4%;height:auto;min-height:56px}
