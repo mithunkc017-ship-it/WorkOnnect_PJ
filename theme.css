@@ -1,0 +1,235 @@
+/* ==========================================================
+   Workonnect – shared theme (load on EVERY page, last)
+   Style: light grey page, white cards, indigo buttons
+   Change colours once in :root and the whole app updates.
+   ========================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap");
+
+:root {
+    --brand:       #4f46e5;   /* indigo – buttons, links */
+    --brand-dark:  #4338ca;   /* hover */
+    --brand-soft:  #eef0ff;   /* tinted chips */
+    --accent:      #f59e0b;   /* stars / featured */
+    --ink:         #111827;   /* headings */
+    --muted:       #6b7280;   /* secondary text */
+    --paper:       #f3f4f6;   /* page background */
+    --card:        #ffffff;
+    --line:        #e5e7eb;
+    --ok:          #22c55e;
+    --bad:         #ef4444;
+    --radius:      12px;
+    --shadow:      0 1px 2px rgba(17,24,39,.05), 0 2px 8px -2px rgba(17,24,39,.08);
+    --shadow-up:   0 2px 4px rgba(17,24,39,.05), 0 14px 28px -12px rgba(79,70,229,.28);
+}
+
+/* ---------- base ---------- */
+html body {
+    background: var(--paper);
+    color: var(--muted);
+    font-family: "Figtree", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+}
+html body h1, html body h2, html body h3, html body h4 { color: var(--ink); letter-spacing: -.01em; }
+html body a { color: var(--brand); }
+html body a:hover { color: var(--brand-dark); }
+
+/* ---------- navigation ---------- */
+html body nav { background: var(--card); border-bottom: 1px solid var(--line); box-shadow: none; }
+html body nav a { color: var(--ink); text-decoration: none; transition: color .2s ease; }
+html body nav a:hover { color: var(--brand); }
+html body .logo { color: var(--ink); font-weight: 800; }
+html body .logo span { color: var(--brand); }
+
+/* ---------- cards (white, soft border, small lift) ---------- */
+html body .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+html body .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-up); }
+
+/* ---------- buttons: solid indigo, rounded, clean ---------- */
+html body .btn,
+html body button,
+html body input[type=submit] {
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    text-shadow: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(79,70,229,.35), 0 4px 10px -4px rgba(79,70,229,.45);
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+html body .btn:hover,
+html body button:hover,
+html body input[type=submit]:hover {
+    background: var(--brand-dark);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(79,70,229,.35), 0 8px 16px -6px rgba(79,70,229,.5);
+}
+html body .btn:active, html body button:active, html body input[type=submit]:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,.2);
+}
+/* grey button (disabled / ended / secondary) */
+html body .btn-grey, html body .btn[disabled], html body button[disabled] {
+    background: #e5e7eb; color: #6b7280; box-shadow: none; cursor: default; transform: none;
+}
+/* pill button, like "View More" */
+html body .btn-pill, .wk-workers .wk-filter button { border-radius: 999px; padding: 10px 22px; }
+
+/* ---------- forms ---------- */
+html body input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]),
+html body select, html body textarea {
+    background: #fff; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 13px; font: inherit;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+html body input:focus, html body select:focus, html body textarea:focus {
+    outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+}
+html body a:focus-visible, html body button:focus-visible { outline: 3px solid rgba(79,70,229,.4); outline-offset: 2px; }
+
+/* ---------- status dots, stars ---------- */
+html body .dot-green, html body .dot-red { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+html body .dot-green { background: var(--ok); animation: wc-pulse 2.2s ease-out infinite; }
+html body .dot-red   { background: var(--bad); }
+html body .material-icons.mi-xs { color: var(--accent); }
+@keyframes wc-pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 100% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
+
+/* one gentle fade-in for card grids */
+@keyframes wc-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+html body .grid > .card { animation: wc-rise .4s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+
+/* ---------- top header: logo + site name ---------- */
+.wc-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px; margin-bottom: 22px;
+    background: var(--card); border-bottom: 1px solid var(--line);
+}
+.wc-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.wc-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand); box-shadow: 0 4px 10px -4px rgba(79,70,229,.6);
+}
+.wc-mark .material-icons { color: #fff; font-size: 21px; }
+.wc-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.wc-name span { color: var(--brand); }
+.wc-tag { color: var(--muted); font-size: .92rem; }
+@media (max-width: 560px) { .wc-tag { display: none; } .wc-header { padding: 12px 16px; } }
+
+/* ---------- Find Workers page ---------- */
+.wk-workers .wk-title { margin: 0 0 4px; font-size: clamp(1.5rem, 3.2vw, 2.1rem); color: var(--ink); }
+.wk-workers .wk-title-bar { display: block; width: 48px; height: 4px; margin: 0 0 18px; border-radius: 4px; background: var(--brand); }
+.wk-workers .wk-filter {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 12px; margin-bottom: 22px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.wk-workers .wk-filter input:not([type=checkbox]):not([type=hidden]),
+.wk-workers .wk-filter select { flex: 1 1 160px; min-width: 0; background: var(--paper); border-color: transparent; }
+.wk-workers .wk-filter input:focus, .wk-workers .wk-filter select:focus { background: #fff; }
+.wk-workers .wk-filter label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+    border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.wk-workers .wk-filter button { display: inline-flex; align-items: center; gap: 6px; }
+.wk-workers .wk-filter button[type=button] {
+    background: var(--brand-soft); color: var(--brand-dark); box-shadow: none;
+}
+.wk-workers .wk-filter button[type=button]:hover { background: #dfe3ff; color: var(--brand-dark); }
+
+.wk-workers .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.wk-workers .wk-wcard { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
+.wk-workers .wk-wtop { display: flex; align-items: center; gap: 12px; }
+.wk-workers .wk-avatar {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.15rem; color: #fff; background: var(--brand);
+}
+.wk-workers .wk-wcard:nth-child(even) .wk-avatar { background: #7c3aed; }
+.wk-workers .wk-wname b { color: var(--ink); font-size: 1.05rem; }
+.wk-workers .wk-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--muted); }
+.wk-workers .wk-meta .material-icons { color: var(--muted); font-size: 18px; }
+.wk-workers .wk-meta .material-icons.mi-xs { color: var(--accent); }
+.wk-workers .wk-wcard .btn { align-self: flex-start; margin-top: auto; }
+
+@media (max-width: 560px) { .wk-workers .wk-filter button { flex: 1 1 100%; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ==========================================================
+   Remove the message / chat button & box on every page
+   (guessed names – send config.php if one still shows)
+   ========================================================== */
+.chat-box, .chatbox, .chat-widget, .chat-popup, .chat-btn, .chat-fab, .chat-toggle,
+.msg-box, .message-box, .msg-btn, .msg-widget, .message-btn, .message-button,
+.floating-chat, .floating-msg, .fab, .fab-chat,
+#chat, #chatbox, #chat-box, #chatBtn, #chat-btn, #msgbox, #messageBox, #msgBtn,
+a[href*="messages.php"], a[href*="message.php"], a[href*="chat.php"], a[href*="inbox.php"] { display: none !important; }
+
+
+.wk-avatar-img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Bigger, attractive worker photo / letter avatar */
+.wk-wcard .wk-wtop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.wk-wcard .wk-avatar,
+.wk-wcard .wk-avatar-img {
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;        /* fills the circle, no stretching */
+  object-position: center top; /* keeps the face in view */
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #6366f1, 0 8px 20px rgba(79, 70, 229, .35);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+/* letter avatar (no photo) */
+.wk-wcard .wk-avatar:not(.wk-avatar-img) {
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.wk-wcard:hover .wk-avatar,
+.wk-wcard:hover .wk-avatar-img {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px #4f46e5, 0 12px 26px rgba(79, 70, 229, .45);
+}
+
+.wk-wcard .wk-wname {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.wk-wcard .wk-wname b {
+  display: block;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
