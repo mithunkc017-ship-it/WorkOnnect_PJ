@@ -361,6 +361,26 @@ function x_intents($m, $role) {
     return array_slice(array_column($out, 1), 0, 3);
 }
 
+/* ---------- log questions the assistant could not answer ---------- */
+function x_log_unknown() {
+    global $msg, $role, $L;
+    try {
+        $f = __DIR__ . "/ai_unknown.php";            // same format as your sample log
+        $txt = trim(preg_replace('/\s+/u', " ", mb_substr((string) $msg, 0, 300)));
+        if ($txt === "") return;
+        $h = @fopen($f, "ab");
+        if (!$h) return;
+        if (flock($h, LOCK_EX)) {
+            $fs = fstat($h);
+            if (empty($fs["size"])) fwrite($h, "<?php exit; ?>\n");   // blocks browser access to the file
+            fwrite($h, date("Y-m-d H:i") . " [" . $role . "/" . $L . "] " . $txt . "\n");
+            fflush($h);
+            flock($h, LOCK_UN);
+        }
+        fclose($h);
+    } catch (Throwable $e) { /* never break the chat because of logging */ }
+}
+
 function x_fallback() {
     global $m, $msg, $role;
     // 1) a worker's name?  2) a misspelt service?
@@ -371,6 +391,8 @@ function x_fallback() {
 
     // 3) real AI for open questions, when AI_KEY is set
     if (($ai = x_llm2($msg)) !== null) reply($ai, [], $hits ?: menu_chips($role));
+    
+     x_log_unknown();   // <-- NEW: nobody could answer this, so record it
 
     // 4) offline: closest known topics, otherwise a helpful menu
     if ($hits) reply(xt("dym"), [], $hits);

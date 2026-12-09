@@ -205,6 +205,8 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 .wk-foot{grid-column:1/-1;text-align:center;font-size:12px;opacity:0;animation:wkFade .6s .9s forwards}
 .wk-heart{display:inline-block;animation:wkBeat 1.2s ease-in-out infinite}
 
+
+
 @keyframes wkIn{to{opacity:1;transform:none}}
 @keyframes wkFade{to{opacity:1}}
 @keyframes wkShine{0%{left:-120%}60%,100%{left:160%}}
