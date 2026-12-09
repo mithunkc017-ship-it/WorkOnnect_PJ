@@ -205,7 +205,18 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 .wk-foot{grid-column:1/-1;text-align:center;font-size:12px;opacity:0;animation:wkFade .6s .9s forwards}
 .wk-heart{display:inline-block;animation:wkBeat 1.2s ease-in-out infinite}
 
-
+#wai [hidden]{display:none!important}
+#wai .wai-vp{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:12px;background:#eef4fd;border:1px solid #cddcf3;font-size:.8rem;color:var(--n)}
+#wai .wai-vp span{flex:1;min-width:0}
+#wai .wai-vp button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--b)}
+#wai .wai-vp button:hover{background:#dfeafb}
+#wai .wai-wave{display:flex;align-items:center;gap:3px;height:20px}
+#wai .wai-wave i{width:3px;height:6px;border-radius:2px;background:var(--b);animation:waiWave 1s ease-in-out infinite}
+#wai .wai-wave i:nth-child(2){animation-delay:.12s}#wai .wai-wave i:nth-child(3){animation-delay:.24s}
+#wai .wai-wave i:nth-child(4){animation-delay:.36s}#wai .wai-wave i:nth-child(5){animation-delay:.48s}
+#wai .wai-vp:not([data-s=listen]) .wai-wave{display:none}
+@keyframes waiWave{0%,100%{height:5px}50%{height:18px}}
+@media(prefers-reduced-motion:reduce){#wai .wai-wave i{animation:none;height:10px}}
 
 @keyframes wkIn{to{opacity:1;transform:none}}
 @keyframes wkFade{to{opacity:1}}
@@ -216,6 +227,145 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 @media (prefers-reduced-motion:reduce){
   .wk-member,.wk-avatar,.wk-member::after,.wk-heart{animation:none!important;opacity:1;transform:none}
 }
+/* ===== centered icons + modern buttons ===== */
+#wai .wai-fab,
+#wai .wai-ib,
+#wai .wai-in button,
+#wai .wai-vp button{
+  display:grid!important;place-items:center;padding:0!important;line-height:0;
+  text-align:center;-webkit-appearance:none;appearance:none}
+#wai .wai-fab svg,
+#wai .wai-ib svg,
+#wai .wai-in button svg,
+#wai .wai-vp button svg{display:block;margin:0;flex:none}
+
+/* launcher */
+#wai .wai-fab{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#2a9bff 0%,#0a63d6 55%,#0b3a8c 100%);
+  box-shadow:0 10px 26px rgba(10,99,214,.42),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .2s,box-shadow .2s}
+#wai .wai-fab:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 14px 32px rgba(10,99,214,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+#wai .wai-fab:active{transform:scale(.96)}
+
+/* header icon buttons */
+#wai .wai-ib{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.12);transition:background .2s,transform .15s}
+#wai .wai-ib:hover,#wai .wai-ib.on{background:rgba(255,255,255,.28)}
+#wai .wai-ib:active{transform:scale(.92)}
+
+/* input bar: pill shape with soft glow */
+#wai .wai-in{
+  align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:999px;
+  background:#f4f7fc;border:1.5px solid #dbe5f5;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+#wai .wai-in:focus-within{background:#fff;border-color:var(--b);box-shadow:0 0 0 4px rgba(10,99,214,.12)}
+#wai .wai-in textarea{padding:9px 4px;min-height:38px}
+
+/* mic + send/search buttons: round, gradient, centered */
+#wai .wai-in button{width:40px;height:40px;border-radius:50%;transition:transform .15s,box-shadow .2s,background .2s}
+#wai .wai-in .mic{background:#fff;color:var(--b);border:1px solid #cddcf3}
+#wai .wai-in .mic:hover{background:#eef4fd}
+#wai .wai-in .mic.rec{background:linear-gradient(135deg,#ff5a52,#d12f2a);color:#fff;border-color:transparent;box-shadow:0 0 0 0 rgba(209,47,42,.5);animation:waiRec 1.4s infinite}
+@keyframes waiRec{70%{box-shadow:0 0 0 10px rgba(209,47,42,0)}100%{box-shadow:0 0 0 0 rgba(209,47,42,0)}}
+#wai .wai-in .send{
+  background:linear-gradient(135deg,#2a9bff,#0a63d6);color:#fff;
+  box-shadow:0 4px 12px rgba(10,99,214,.38)}
+#wai .wai-in .send:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,99,214,.48)}
+#wai .wai-in .send:active{transform:scale(.93)}
+#wai .wai-in .send:disabled{background:#c9d5e8;box-shadow:none;transform:none}
+#wai .wai-in .send.stop{background:linear-gradient(135deg,#14213d,#0b3a8c)}
+#wai .wai-in .send svg{width:20px;height:20px}
+
+/* voice status bar buttons */
+#wai .wai-vp button{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid #cddcf3}
+
+@media(prefers-reduced-motion:reduce){#wai .wai-in .mic.rec{animation:none}}
+
+/* ===== WorkOnnect AI: new look ===== */
+#wai .wai-win{width:410px;border-radius:28px;background:linear-gradient(180deg,#eaf3ff 0%,#dbeaff 100%);
+  box-shadow:0 24px 60px rgba(10,60,160,.32),0 0 0 1px rgba(255,255,255,.6) inset}
+
+/* hidden pause button must really hide (the earlier centering rule overrode it) */
+#wai .wai-ib[hidden]{display:none!important}
+
+/* header */
+#wai .wai-head{gap:12px;padding:18px 14px 34px 14px;
+  background:radial-gradient(circle at 85% 0%,rgba(80,170,255,.55),transparent 55%),linear-gradient(135deg,#0a43b0 0%,#1b78ee 100%)}
+#wai .wai-av{width:58px;height:58px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23dff0ff'/%3E%3Crect x='8' y='11' width='24' height='19' rx='8' fill='white'/%3E%3Crect x='11' y='15' width='18' height='11' rx='5' fill='%230b2a5c'/%3E%3Ccircle cx='16' cy='20.5' r='2' fill='%2338d9ff'/%3E%3Ccircle cx='24' cy='20.5' r='2' fill='%2338d9ff'/%3E%3Crect x='19' y='6' width='2' height='5' fill='%232a9bff'/%3E%3Ccircle cx='20' cy='6' r='2' fill='%232a9bff'/%3E%3Crect x='5' y='17' width='3' height='7' rx='1.5' fill='%232a9bff'/%3E%3Crect x='32' y='17' width='3' height='7' rx='1.5' fill='%232a9bff'/%3E%3C/svg%3E") center/cover no-repeat;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#wai .wai-av svg{display:none}
+#wai .wai-av i{right:1px;bottom:1px;border-color:#0f55c8}
+#wai .wai-ht b{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+#wai .wai-ht b::after{content:"Your Smart Assistant ✨";display:block;font-size:.84rem;font-weight:500;opacity:.95;margin-top:1px}
+#wai .wai-ht small{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.8rem}
+#wai .wai-ht small::before{content:"";width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.28)}
+#wai .wai-ib{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#wai .wai-ib svg{width:20px;height:20px}
+
+/* language bar: floating rounded card */
+#wai .wai-bar{position:relative;margin:-18px 12px 0;padding:8px 10px 8px 14px;border:0;border-radius:20px;background:#fff;
+  box-shadow:0 6px 18px rgba(20,80,190,.12);color:var(--ink);font-weight:600;font-size:.88rem;gap:8px}
+#wai .wai-bar #waiBarL{display:flex;align-items:center;gap:8px;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+#wai .wai-bar #waiBarL::before{content:"";flex:none;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a63d6' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/svg%3E") center/contain no-repeat}
+#wai .wai-bar .lg{background:#f1f6ff;border:0;padding:3px;gap:2px}
+#wai .wai-bar .lg button{padding:7px 14px;font-size:.84rem;color:#33466b}
+#wai .wai-bar .lg button.on{background:linear-gradient(135deg,#2a9bff,#0a63d6);color:#fff;box-shadow:0 4px 10px rgba(10,99,214,.38)}
+
+/* conversation */
+#wai .wai-msgs{background:transparent;padding:16px 14px 8px;gap:16px}
+#wai .wai-m.a:has(>.wai-b){position:relative;max-width:100%;padding-left:50px;align-items:flex-start}
+#wai .wai-m.a:has(>.wai-b)::before{content:"";position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;box-shadow:0 3px 10px rgba(10,99,214,.3);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232a9bff'/%3E%3Crect x='8' y='11' width='24' height='19' rx='8' fill='white'/%3E%3Crect x='11' y='15' width='18' height='11' rx='5' fill='%230b2a5c'/%3E%3Ccircle cx='16' cy='20.5' r='2' fill='%2338d9ff'/%3E%3Ccircle cx='24' cy='20.5' r='2' fill='%2338d9ff'/%3E%3Crect x='19' y='6' width='2' height='5' fill='white'/%3E%3Ccircle cx='20' cy='6' r='2' fill='white'/%3E%3Crect x='5' y='17' width='3' height='7' rx='1.5' fill='white'/%3E%3Crect x='32' y='17' width='3' height='7' rx='1.5' fill='white'/%3E%3C/svg%3E") center/cover no-repeat}
+#wai .wai-m.u{position:relative;max-width:100%;padding-right:50px}
+#wai .wai-m.u::after{content:"";position:absolute;right:0;top:0;width:40px;height:40px;border-radius:50%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%230a63d6'/%3E%3Ccircle cx='20' cy='15' r='5.5' fill='white'/%3E%3Cpath d='M9 31c1-6 6-8 11-8s10 2 11 8z' fill='white'/%3E%3C/svg%3E") center/cover no-repeat}
+#wai .a .wai-b{background:#fff;border:0;border-radius:22px;border-top-left-radius:8px;padding:14px 18px;font-size:.98rem;box-shadow:0 8px 22px rgba(30,90,200,.12)}
+#wai .u .wai-b{background:linear-gradient(135deg,#1f86f5,#0a55c8);border-radius:22px;border-top-right-radius:8px;padding:12px 18px;box-shadow:0 8px 20px rgba(10,99,214,.32)}
+#wai .u .wai-t::after{content:" ✓✓";color:#1f86f5;font-weight:700}
+#wai .wai-acts{gap:8px;margin-top:2px}
+#wai .wai-acts button{padding:6px 14px;border-radius:99px;background:#fff;color:#1b3a6e;font-weight:600;box-shadow:0 3px 10px rgba(30,90,200,.12)}
+#wai .wai-acts button:hover{background:#eef5ff;color:var(--b)}
+#wai .wai-acts svg{width:16px;height:16px;color:var(--b)}
+#wai .wai-card{border:0;border-radius:18px;box-shadow:0 8px 22px rgba(30,90,200,.12)}
+
+/* quick replies */
+#wai .wai-strip{background:transparent;border:0;padding:8px 14px}
+#wai .wai-chip{padding:9px 16px;border:0;background:#fff;color:#1b3a6e;font-weight:600;box-shadow:0 4px 12px rgba(30,90,200,.14)}
+#wai .wai-chip:hover{background:linear-gradient(135deg,#2a9bff,#0a63d6);color:#fff}
+
+/* input area */
+#wai .wai-foot{padding:6px 14px 0;background:transparent;border:0}
+#wai .wai-strip.has+.wai-foot{padding-top:6px}
+#wai .wai-in{background:#fff;border:2px solid #2d8cff;border-radius:999px;padding:6px 6px 6px 8px;
+  box-shadow:0 0 0 5px rgba(45,140,255,.14),0 10px 24px rgba(20,80,190,.16)}
+#wai .wai-in:focus-within{box-shadow:0 0 0 6px rgba(45,140,255,.22),0 10px 24px rgba(20,80,190,.2)}
+#wai .wai-in .mic{background:transparent;border:0;color:#0a63d6;width:42px;height:42px}
+#wai .wai-in .mic svg{width:24px;height:24px}
+#wai .wai-in textarea{border-left:1px solid #d6e2f5;padding:10px 6px 10px 14px;font-size:1rem}
+#wai .wai-in .send{width:52px;height:52px;box-shadow:0 8px 18px rgba(10,99,214,.45)}
+#wai .wai-in .send svg{width:24px;height:24px}
+
+/* footer note with shield */
+#wai .wai-sm{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;margin:12px -14px 0;padding:11px 16px;
+  background:rgba(214,230,255,.7);color:#1b3a6e;font-size:.76rem;font-weight:500;line-height:1.4}
+#wai .wai-sm::before{content:"";flex:none;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a8c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+
+@media(max-width:560px){#wai .wai-win{width:100%;border-radius:0}}
+
+#wai .wai-in{background:#fff;border:1.5px solid #2d8cff;border-radius:999px;padding:4px 4px 4px 6px;
+  box-shadow:0 0 0 3px rgba(45,140,255,.12),0 6px 16px rgba(20,80,190,.14)}
+#wai .wai-in:focus-within{box-shadow:0 0 0 4px rgba(45,140,255,.2),0 6px 16px rgba(20,80,190,.18)}
+#wai .wai-in .mic{background:transparent;border:0;color:#0a63d6;width:38px;height:38px}
+#wai .wai-in .mic svg{width:22px;height:22px}
+#wai .wai-in textarea{border-left:1px solid #d6e2f5;padding:9px 6px 9px 12px;font-size:.95rem;min-height:36px}
+#wai .wai-in .send{width:38px;height:38px;box-shadow:0 4px 10px rgba(10,99,214,.38)}
+#wai .wai-in .send svg{width:18px;height:18px}
+
+#wai .wai-foot{flex:none;padding:8px 14px 0}
+#wai .wai-hint{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 0;padding:6px 8px;color:var(--b);font-weight:600;font-size:.8rem;line-height:1.3;text-align:center}
+#wai .wai-hint:hover{text-decoration:underline}
+#wai .wai-sm{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px -14px 0;padding:9px 16px;
+  background:rgba(214,230,255,.6);color:#1b3a6e;font-size:.72rem;font-weight:500;line-height:1.4;text-align:left}
+#wai .wai-sm::before{content:"";flex:none;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a8c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 
 <button class="wai-fab" id="waiFab" aria-label="Open WorkOnnect AI"><span class="tip" id="waiTip" role="status"><b id="waiTipT"></b><i id="waiTipX" role="button" aria-label="Close">×</i></span>
@@ -225,6 +375,7 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
   <header class="wai-head">
     <span class="wai-av"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/></svg><i></i></span>
     <div class="wai-ht"><b>WorkOnnect AI</b><small id="waiSub"></small></div>
+    <button class="wai-ib" id="waiPause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     <button class="wai-ib" id="waiSpk" aria-pressed="false"></button>
     <button class="wai-ib" id="waiNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="wai-ib" id="waiClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -233,14 +384,23 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
   <div class="wai-msgs" id="waiMsgs" aria-live="polite"></div>
   <div class="wai-strip" id="waiStrip"></div>
   <div class="wai-foot">
+    <div class="wai-vp" id="waiVp" hidden>
+    <div class="wai-wave"><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="waiVpT"></span>
+    <button id="waiVpRetry" type="button">↻</button>
+    <button id="waiVpCancel" type="button">✕</button>
+  </div>
     <div class="wai-in">
       <textarea id="waiTx" rows="1" maxlength="600"></textarea>
       <button class="mic" id="waiMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="send" id="waiSend"></button>
     </div>
+    <button type="button" id="waiHint" class="wai-hint">🎙️ Tap the mic and speak in Kannada, Hindi or English ›</button>
+    <div class="wai-sm" id="waiFoot"></div>
     <div class="wai-sm" id="waiFoot"></div>
   </div>
   <div class="wai-toast" id="waiToast" role="status"></div>
+ 
 </section>
 
 <script>
@@ -263,6 +423,15 @@ hi:{tip:"नमस्ते %s, मदद चाहिए? ✨",sub:"ऑनल�
  foot:"बुकिंग Confirm दबाने के बाद ही होती है। OTP या कार्ड की जानकारी किसी को न बताएँ।",lis:"सुन रहा हूँ… कृपया बोलिए",copy:"कॉपी",copied:"कॉपी हो गया",listen:"सुनें",newc:"नई बातचीत",close:"बंद करें",spkon:"आवाज़ में जवाब: चालू",spkoff:"आवाज़ में जवाब: बंद",stop:"रोकें",
  langset:"भाषा हिन्दी में बदल दी गई है",send:"भेजें",voicefail:"क्षमा करें, आवाज़ नहीं चल सकी। कृपया इंटरनेट जाँचें।",online:"इस डिवाइस पर इस भाषा की आवाज़ नहीं है, इसलिए ऑनलाइन आवाज़ इस्तेमाल कर रहा हूँ।",novoice:"इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है, इसलिए डिफ़ॉल्ट आवाज़ इस्तेमाल करूँगा।",micoff:"आवाज़ का उपयोग करने के लिए कृपया ब्राउज़र में माइक्रोफ़ोन की अनुमति दें।",nospeech:"क्षमा करें, मैं सुन नहीं पाया। कृपया फिर कोशिश करें।",micnet:"इस ब्राउज़र में वॉइस टाइपिंग के लिए इंटरनेट चाहिए। आप टाइप कर सकते हैं।",neterr:"क्षमा करें, नेटवर्क में समस्या लग रही है। कृपया कनेक्शन जाँचें और फिर कोशिश करें।",nomic:"इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है।"}};
 function u(k,a){var s=(UI[lang]&&UI[lang][k])||UI.en[k]||k;return a!=null?s.replace("%s",a):s}
+
+var VX={
+ en:{listening:"Listening… tap the mic to stop",review:"Sending in a moment… edit or tap ✕ to cancel.",retry:"Try again",cancel:"Cancel",pause:"Pause",resume:"Resume",nomicdev:"No microphone was found on this device.",nolang:"This browser can't recognize this language by voice. Please type, or try Chrome/Edge.",speaking:"Speaking…"},
+ kn:{listening:"ಆಲಿಸುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಮೈಕ್ ಒತ್ತಿ",review:"ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ… ತಿದ್ದಿ ಅಥವಾ ✕ ಒತ್ತಿ ರದ್ದು ಮಾಡಿ.",retry:"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",cancel:"ರದ್ದು",pause:"ವಿರಾಮ",resume:"ಮುಂದುವರಿಸಿ",nomicdev:"ಈ ಸಾಧನದಲ್ಲಿ ಮೈಕ್ರೋಫೋನ್ ಸಿಗಲಿಲ್ಲ.",nolang:"ಈ ಬ್ರೌಸರ್ ಈ ಭಾಷೆಯನ್ನು ಧ್ವನಿಯಿಂದ ಗುರುತಿಸಲಾರದು. ಟೈಪ್ ಮಾಡಿ ಅಥವಾ Chrome/Edge ಬಳಸಿ.",speaking:"ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ…"},
+ hi:{listening:"सुन रहा हूँ… रोकने के लिए माइक दबाएँ",review:"थोड़ी देर में भेज दिया जाएगा… बदलें या ✕ दबाकर रद्द करें।",retry:"फिर कोशिश करें",cancel:"रद्द करें",pause:"रोकें",resume:"जारी रखें",nomicdev:"इस डिवाइस पर माइक्रोफ़ोन नहीं मिला।",nolang:"यह ब्राउज़र इस भाषा को आवाज़ से नहीं पहचान सकता। कृपया टाइप करें या Chrome/Edge आज़माएँ।",speaking:"बोल रहा हूँ…"}};
+
+function vx(k){return (VX[lang]&&VX[lang][k])||VX.en[k]}
+var vpEl=$("waiVp"),vpT=$("waiVpT"),pauseB=$("waiPause");
+function vp(s,msg){vpEl.hidden=!s;vpEl.dataset.s=s||"";vpT.textContent=msg||""}
 
 /* labels used inside cards */
 var CL={kn:{"Worker":"ಕೆಲಸಗಾರ","Job":"ಕೆಲಸ","When":"ಯಾವಾಗ","Where":"ಎಲ್ಲಿ","Review your booking":"ನಿಮ್ಮ ಬುಕಿಂಗ್ ಪರಿಶೀಲಿಸಿ","Confirm booking":"ಬುಕಿಂಗ್ ದೃಢೀಕರಿಸಿ","Not now":"ಈಗ ಬೇಡ","Booking…":"ಬುಕ್ ಆಗುತ್ತಿದೆ…","Nothing is booked until you press Confirm.":"ನೀವು ದೃಢೀಕರಿಸುವವರೆಗೆ ಏನೂ ಬುಕ್ ಆಗುವುದಿಲ್ಲ.","Available":"ಲಭ್ಯ","Busy":"ಬ್ಯುಸಿ","View profile":"ಪ್ರೊಫೈಲ್ ನೋಡಿ","Book":"ಬುಕ್ ಮಾಡಿ","New":"ಹೊಸ","jobs done":"ಕೆಲಸ ಪೂರ್ಣ","exp":"ಅನುಭವ","Estimated price":"ಅಂದಾಜು ಬೆಲೆ","Typical":"ಸಾಮಾನ್ಯ","based on":"ಆಧಾರ:","past paid WorkOnnect jobs. This is an estimate, not a confirmed quotation.":"ಹಿಂದಿನ ಪಾವತಿಸಿದ WorkOnnect ಕೆಲಸಗಳು. ಇದು ಅಂದಾಜು ಮಾತ್ರ, ಖಚಿತ ಕೊಟೇಶನ್ ಅಲ್ಲ.","Request sent":"ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ","Track booking":"ಬುಕಿಂಗ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ","Your bookings":"ನಿಮ್ಮ ಬುಕಿಂಗ್‌ಗಳು","Your jobs":"ನಿಮ್ಮ ಕೆಲಸಗಳು","Nothing here yet.":"ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.","Booking":"ಬುಕಿಂಗ್","Cancel":"ರದ್ದು","A cancellation fee of ₹":"ರದ್ದು ಶುಲ್ಕ ₹","applies.":"ಅನ್ವಯಿಸುತ್ತದೆ.","No cancellation fee applies.":"ರದ್ದು ಶುಲ್ಕ ಇಲ್ಲ.","Continue on job page":"ಜಾಬ್ ಪುಟದಲ್ಲಿ ಮುಂದುವರಿಸಿ","Meet the developers":"ಡೆವಲಪರ್‌ಗಳನ್ನು ಭೇಟಿಯಾಗಿ","Developer":"ಡೆವಲಪರ್","Day":"ದಿನ","of":"/",
@@ -307,7 +476,7 @@ function down(){box.scrollTop=box.scrollHeight}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(hist.slice(-30)))}catch(e){}}
 function clock(){var n=new Date(),p=function(x){return(x<10?"0":"")+x};return p(n.getHours())+":"+p(n.getMinutes())}
 var tt;function toast(m){var t=$("waiToast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3600)}
-function openChat(o){root.classList.toggle("open",o);if(o){$("waiTip").classList.remove("show");setTimeout(function(){tx.focus()},300);down()}}
+function openChat(o){root.classList.toggle("open",o);if(!o){if(typeof cancelRec=="function")cancelRec();stopSpeak()}if(o){$("waiTip").classList.remove("show");setTimeout(function(){tx.focus()},300);down()}}
 $("waiFab").onclick=function(){openChat(!root.classList.contains("open"))};$("waiClose").onclick=function(){openChat(false)};
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&root.classList.contains("open"))openChat(false)});
 
@@ -393,8 +562,13 @@ function pickVoice(){var l=LC[lang].toLowerCase(),pre=l.split("-")[0];
  return pool.slice().sort(function(a,b){return sc(b)-sc(a)})[0]||null}
 function prep(t){var w={en:["rupees","number"],kn:["ರೂಪಾಯಿ","ಸಂಖ್ಯೆ"],hi:["रुपये","नंबर"]}[lang];
  return String(t).replace(/\*/g,"").replace(EMO,"").replace(/•/g,", ").replace(/₹\s?(\d[\d,]*)/g,"$1 "+w[0]).replace(/#(\d+)/g,w[1]+" $1").replace(/\s*\n+\s*/g,". ").replace(/\s+/g," ").trim()}
-function setSpeaking(v){speaking=v;spkB.classList.toggle("on",v||speak);sendUI()}
+
+ function setSpeaking(v){speaking=v;spkB.classList.toggle("on",v||speak);pauseB.hidden=!v;if(!v)setPaused(false);sendUI()}
+function setPaused(p){pauseB.classList.toggle("on",p);pauseB.title=pauseB.ariaLabel=p?vx("resume"):vx("pause")}
 function stopSpeak(){spkToken++;if(window.speechSynthesis)speechSynthesis.cancel();if(aud){try{aud.pause()}catch(e){}aud=null}setSpeaking(false)}
+pauseB.onclick=function(){
+ if(aud){if(aud.paused){aud.play();setPaused(false)}else{aud.pause();setPaused(true)}}
+ else if(window.speechSynthesis){if(speechSynthesis.paused){speechSynthesis.resume();setPaused(false)}else{speechSynthesis.pause();setPaused(true)}}};
 function stopAll(){stopSpeak();if(finishRev)finishRev()}
 function chunkText(text,max){var out=[];(text.match(/[^.!?।]+[.!?।]*/g)||[text]).forEach(function(p){p=p.trim();while(p.length>max){var k=p.lastIndexOf(" ",max);if(k<40)k=max;out.push(p.slice(0,k).trim());p=p.slice(k).trim()}if(p)out.push(p)});return out}
 function playOnline(text,tok){var q=chunkText(text,170),i=0;setSpeaking(true);
@@ -402,7 +576,7 @@ function playOnline(text,tok){var q=chunkText(text,170),i=0;setSpeaking(true);
  (function next(){if(tok!=spkToken)return;if(i>=q.length){setSpeaking(false);return}
   var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang+"&q="+encodeURIComponent(q[i++]));aud=a;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=.88;a.onended=next;a.onerror=fail;
   var p=a.play();if(p&&p.catch)p.catch(fail)})()}
-function say(t,force){if(!(speak||force||viaVoice))return;stopSpeak();var text=prep(t);if(!text)return;var tok=spkToken,v=window.speechSynthesis?pickVoice():null;
+function say(t,force){if(!(speak||force))return;stopSpeak();var text=prep(t);if(!text)return;var tok=spkToken,v=window.speechSynthesis?pickVoice():null;
  if(!v&&lang!="en"){if(!warned[lang]){warned[lang]=1;toast(u("online"))}playOnline(text,tok);return}
  if(!window.speechSynthesis)return;
  var parts=(text.match(/[^.!?।]+[.!?।]*/g)||[text]).map(function(s){return s.trim()}).filter(Boolean);
@@ -410,32 +584,53 @@ function say(t,force){if(!(speak||force||viaVoice))return;stopSpeak();var text=p
   if(idx==0)x.onstart=function(){if(tok==spkToken)setSpeaking(true)};
   if(idx==parts.length-1)x.onend=x.onerror=function(){if(tok==spkToken)setSpeaking(false)};
   speechSynthesis.speak(x)})}
-var ICO_SEND='<svg viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ICO_STOP='<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="3" fill="currentColor" stroke="none"/></svg>';
+var ICO_SEND='<svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z" fill="currentColor"/></svg>',
+    ICO_STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>';
+
 function sendUI(){var st=speaking||revealing;send.classList.toggle("stop",st);send.innerHTML=st?ICO_STOP:ICO_SEND;send.disabled=busy&&!st;send.title=send.ariaLabel=st?u("stop"):u("send")}
 var SPK={on:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/></svg>'};
 function spkUI(){spkB.innerHTML=speak?SPK.on:SPK.off;spkB.classList.toggle("on",speak);spkB.setAttribute("aria-pressed",speak);spkB.title=spkB.ariaLabel=speak?u("spkon"):u("spkoff")}
 spkB.onclick=function(){speak=!speak;try{localStorage.setItem("wai_spk",speak?"1":"0")}catch(e){}if(!speak)stopSpeak();spkUI();toast(speak?u("spkon"):u("spkoff"))};
 
 /* ---------- sending ---------- */
-function ask(t,label){t=(t||"").trim();if(!t||busy)return;if(!hist.length)box.innerHTML="";stopAll();chips([]);
+function ask(t,label){t=(t||"").trim();if(!t||busy)return;if(!hist.length)box.innerHTML="";stopAll();clearTimeout(autoT);chips([]);
  var shown=label||t,ts=clock();bubble("user",shown,false,ts);hist.push({r:"u",t:shown,ts:ts});tx.value="";grow();busy=true;sendUI();var ty=typing(),spoken=viaVoice;
  post({message:t,lang:lang}).then(function(r){ty.remove();busy=false;sendUI();viaVoice=false;
   if(r.error){bubble("assistant",r.error,true);return}
   reveal(r.reply,function(){(r.cards||[]).forEach(function(c){box.appendChild(wrap(card(c)))});chips(r.chips);down()});hist.push({r:"a",t:r.reply,ts:clock()});save();
   var extra="";if((r.cards||[]).some(function(c){return c.type=="clock"})){var n=new Date();try{extra=" "+n.toLocaleTimeString(LC[lang],{hour:"numeric",minute:"2-digit",hour12:true})+". "+n.toLocaleDateString(LC[lang],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}}
-  viaVoice=spoken;say(r.reply+extra);viaVoice=false})}
+  say(r.reply+extra,spoken)})}
 send.onclick=function(){if(speaking||revealing){stopAll();return}ask(tx.value)};tx.onkeydown=function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!speaking&&!revealing)ask(tx.value)}};
-function grow(){tx.style.height="auto";tx.style.height=Math.min(tx.scrollHeight,96)+"px"}tx.oninput=grow;
+function grow(){tx.style.height="auto";tx.style.height=Math.min(tx.scrollHeight,96)+"px"}tx.oninput=function(){clearTimeout(autoT);viaVoice=false;grow()};
 $("waiNew").onclick=function(){stopAll();hist=[];save();post({action:"reset"});welcome()};
 
 /* ---------- voice input ---------- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
-if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{rec=new SR();rec.interimResults=true;rec.continuous=false;rec.lang=LC[lang];
- rec.onstart=function(){mic.classList.add("rec");tx.placeholder=u("lis")};
- rec.onresult=function(e){var s="";for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;tx.value=s;grow();if(e.results[e.results.length-1].isFinal){viaVoice=true;ask(s)}};
- rec.onend=function(){mic.classList.remove("rec");tx.placeholder=u("ph")};
- rec.onerror=function(e){mic.classList.remove("rec");tx.placeholder=u("ph");if(e.error=="not-allowed"||e.error=="service-not-allowed")toast(u("micoff"));else if(e.error=="no-speech"||e.error=="aborted")toast(u("nospeech"));else if(e.error=="network")toast(u("micnet"))};
- mic.onclick=function(){if(mic.classList.contains("rec")){rec.stop();return}stopSpeak();try{rec.lang=LC[lang];rec.start()}catch(e){}}}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recGot=false,autoT=null;
+function startRec(){stopSpeak();clearTimeout(autoT);recGot=false;try{rec.lang=LC[lang];rec.start()}catch(e){}}
+function cancelRec(){clearTimeout(autoT);if(rec){try{rec.abort()}catch(e){}}mic.classList.remove("rec");tx.placeholder=u("ph");vp(null)}
+if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{
+ rec=new SR();rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;rec.lang=LC[lang];
+ rec.onstart=function(){mic.classList.add("rec");tx.placeholder=u("lis");vp("listen",vx("listening"))};
+  /* no auto-send: user can edit first */
+  rec.onresult=function(e){var s="",last=e.results[e.results.length-1];
+ for(var i=0;i<e.results.length;i++){var r=e.results[i],best=r[0];
+  for(var j=1;j<r.length;j++)if(r[j].confidence>best.confidence)best=r[j];s+=best.transcript}
+ s=s.replace(/\s+/g," ").trim();recGot=true;tx.value=s;grow();
+ if(last.isFinal){viaVoice=true;vp("review",vx("review"));clearTimeout(autoT);
+  autoT=setTimeout(function(){if(tx.value.trim()&&!busy)ask(tx.value)},1800)}};
+ rec.onend=function(){mic.classList.remove("rec");tx.placeholder=u("ph");if(vpEl.dataset.s=="listen")vp(recGot?"review":null,recGot?vx("review"):"")};
+ rec.onerror=function(e){mic.classList.remove("rec");tx.placeholder=u("ph");vp(null);
+  if(e.error=="not-allowed"||e.error=="service-not-allowed")toast(u("micoff"));
+  else if(e.error=="audio-capture")toast(vx("nomicdev"));
+  else if(e.error=="language-not-supported")toast(vx("nolang"));
+  else if(e.error=="no-speech")toast(u("nospeech"));
+  else if(e.error=="network")toast(u("micnet"))};
+ mic.onclick=function(){if(mic.classList.contains("rec")){rec.stop();return}startRec()};
+$("waiVpRetry").onclick=function(){clearTimeout(autoT);tx.value="";grow();startRec()};
+$("waiVpCancel").onclick=function(){clearTimeout(autoT);tx.value="";grow();cancelRec()};
+ /* never keep the mic open in the background */
+ document.addEventListener("visibilitychange",function(){if(document.hidden)cancelRec()});
+ window.addEventListener("pagehide",cancelRec)}
 
 /* ---------- language switch ---------- */
 function applyLang(){$("waiTipT").textContent=u("tip",NAME);$("waiSub").textContent=u("sub");$("waiBarL").textContent=u("bar");tx.placeholder=u("ph");$("waiFoot").textContent=u("foot");
@@ -468,6 +663,8 @@ applyLang();
 tipText();
 try{hist=JSON.parse(sessionStorage.getItem(KEY)||"[]")}catch(e){hist=[]}
 if(hist.length){box.innerHTML="";hist.forEach(function(m){bubble(m.r=="u"?"user":"assistant",m.t,false,m.ts||"")})}else welcome();
+$("waiHint").onclick=function(){mic.click()};
 })();
+
 </script>
 </div>
