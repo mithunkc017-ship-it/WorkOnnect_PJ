@@ -856,6 +856,17 @@ function foot()
 <style>
 nav a.nvon{background:linear-gradient(90deg,#3b82f6,#6366f1)!important;color:#fff!important}
 nav a.nvon .material-icons{color:#fff!important}
+/* red Logout everywhere, including on hover */
+html body a[href*="logout.php"][href],
+html body a[href*="logout.php"][href] *,
+html body a[href*="logout.php"][href]:hover,
+html body a[href*="logout.php"][href]:hover *{
+  color:#ff0000!important;
+}
+html body a[href*="logout.php"][href],
+html body a[href*="logout.php"][href]:hover{
+  background:rgba(255,0,0,.12)!important;
+}
 </style>
 <script>
 (function(){
@@ -904,6 +915,15 @@ nav a.nvon .material-icons{color:#fff!important}
       var t=m.textContent.trim();
       if(t==="dark_mode"||t==="light_mode") m.textContent=dark?"light_mode":"dark_mode";
     });
+    // 3) Change the label text in the top menu and sidebars
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), node;
+    while((node=walker.nextNode())){
+    if(/^(SCRIPT|STYLE)$/.test(node.parentNode.nodeName)) continue;
+    if(/^\s*(dark|light)\s*(mode|theme)\s*$/i.test(node.nodeValue)){
+        var label=dark?"Light mode":"Dark mode";
+        if(node.nodeValue!==label) node.nodeValue=label;
+    }
+    }
     var b=document.getElementById("dmBtn");
     if(b) b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
   }

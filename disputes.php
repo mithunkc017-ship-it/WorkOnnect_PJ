@@ -100,7 +100,7 @@ body.dark .dp-card tr.dp-r:hover td { background:#2f3e57; }
   <div class="dp-more" id="dpMoreBox"></div>
   <a class="dp-i" href="account_settings.php"><span class="material-icons">settings</span><span class="dp-t">Settings</span></a>
   <a class="dp-i" href="workers.php"><span class="material-icons">search</span><span class="dp-t">Find Workers</span></a>
-  <a class="dp-i" href="#" id="dpDark"><span class="material-icons">dark_mode</span><span class="dp-t">Dark mode</span></a>
+  <a class="dp-i" href="#" id="dpDark"><span class="material-icons" id="dpDarkIcon">dark_mode</span><span class="dp-t" id="dpDarkText">Dark mode</span></a>
   <a class="dp-i dp-out" href="logout.php"><span class="material-icons">logout</span><span class="dp-t">Logout</span></a>
 </aside>
 
@@ -179,6 +179,22 @@ document.body.appendChild(document.getElementById("dpSide"));
   };
 })();
 // Dark mode uses the existing toggle
-document.getElementById("dpDark").onclick = function (e) { e.preventDefault(); var b = document.getElementById("dmBtn"); if (b) b.click(); };
+// Dark mode uses the existing toggle
+var dpDark = document.getElementById("dpDark");
+dpDark.onclick = function (e) {
+  e.preventDefault();
+  var b = document.getElementById("dmBtn");
+  if (b) b.click();
+};
+
+// change the name and icon to match the current theme
+function dpSync() {
+  var dark = document.body.classList.contains("dark");
+  document.getElementById("dpDarkIcon").textContent = dark ? "light_mode" : "dark_mode";
+  document.getElementById("dpDarkText").textContent = dark ? "Light mode" : "Dark mode";
+  dpDark.title = dark ? "Light mode" : "Dark mode"; // tooltip for the small mobile sidebar
+}
+new MutationObserver(dpSync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+dpSync();
 </script>
 <?php foot();
