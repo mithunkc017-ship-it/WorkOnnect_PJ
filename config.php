@@ -820,9 +820,9 @@ function head($t)
             t("Register") .
             "</a>";
     }
-    echo '<a href="workers.php"><span class="material-icons mi">search</span>' .
-        t("Find Workers") .
-        '</a>' .
+    echo '<a href="workers.php"><span class="material-icons mi">groups</span>' .
+    t("Find Workers") .
+    '</a>' .
         ($isHome
             ? ""
             : (($u && $u["role"] == "admin")
