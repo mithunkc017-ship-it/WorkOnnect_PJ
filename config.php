@@ -936,6 +936,8 @@ html body a[href*="logout.php"][href]:hover{
 </script>
 
 HTML;
+include __DIR__ . "/wk_tools.php";
+include __DIR__ . "/wk_prefs.php";
     echo "</body></html>";
 }
 
