@@ -1,307 +1,347 @@
 <?php
+// Quick answers
+// Standalone page: head() / foot() are intentionally NOT called, so the top bar
+// (logout, menu) and the bottom chat assistant do not appear here.
 require "config.php";
-ob_start();
-head("Quick answers");
-$pageHead = ob_get_clean();
-$pageHead = preg_replace(
-    '#<nav>.*?</nav>#s',
-    '<nav aria-label="Page header"><a class="logo" href="index.php">Work<span>onnect</span></a></nav>',
-    $pageHead,
-    1,
-    $navReplaced,
-);
-if ($navReplaced !== 1) {
-    throw new RuntimeException("Could not simplify the Quick Answers page header.");
-}
-echo $pageHead;
+$home    = "index.php";
+$help    = "help.php";
+$privacy = "privacy.php";
+$why     = "why.php";
+
+// category => [label, [[question, answer paragraphs, optional list]]]
+$faqs = [
+  "customers" => ["Customers", [
+    ["How do I post a job?",
+      ["Register or sign in as a customer, choose Post Job, and enter the service and the job details. Workers can then respond with offers."],
+      ["Describe the work clearly: what needs doing, where, and when.", "Add any details a worker would need to give you a fair offer.", "Check your offers on the job page and accept the one you prefer."]],
+    ["Can I choose a specific worker?",
+      ["Yes. Browse worker profiles and use the Hire option on a profile to send a request to that worker."],
+      ["Look at skills, work photos and reviews first.", "Look for the verified badge on the profile."]],
+    ["Can I compare offers before accepting?",
+      ["Yes. Offers from workers appear on your job, and nothing is accepted until you choose it. Take your time to read profiles and reviews before you decide."],
+      []],
+  ]],
+  "workers" => ["Workers", [
+    ["How do I become a verified worker?",
+      ["Create a worker account, open Get Verified, and submit your ID for admin review. The verified badge appears after approval."],
+      ["Your ID is used only to check who you are.", "Only verification admins can open it, and customers never see it.", "Use a clear, readable photo of the document."]],
+    ["What does the verified badge mean?",
+      ["It shows that the worker's submitted ID was reviewed and approved. It helps customers know who they are dealing with, but it is not a guarantee of the work, so reviews and offers still matter."],
+      []],
+  ]],
+  "payments" => ["Payments", [
+    ["How do payments work?",
+      ["Review the payment options and the amount shown on the job's payment page. Payment methods can vary by job and configuration."],
+      ["Check the amount before you pay.", "Keep the job page open so the payment is tied to the right job."]],
+    ["Are my card or UPI details stored?",
+      ["No. Card and UPI details are handled by your payment app or provider and are not stored on our server. We keep only a record of the amount, date and status so problems can be resolved."],
+      []],
+  ]],
+  "privacy" => ["Privacy", [
+    ["Who can see my phone number and address?",
+      ["Only the other person on a job, and only what is needed to finish it. Workers see your area first, and the full address is shared once you confirm a booking."],
+      []],
+    ["Can customers see my ID proof?",
+      ["No. ID proof is opened only by verification admins. Customers see just the verification badge."],
+      []],
+    ["Do you sell my data?",
+      ["No. We do not sell your data to advertisers or data brokers."],
+      []],
+    ["How do I delete my account?",
+      ["You can edit your profile at any time and ask us to delete your account through the Help page. We may keep limited records, such as payment history, where the law requires it."],
+      ["Full details are in the privacy policy."]],
+  ]],
+  "support" => ["Support", [
+    ["How can I report a problem with a job?",
+      ["Open the job page and use Report a problem, or contact the team from the Help page."],
+      ["Say what happened and when.", "Keep your messages on the job page, since they help the team understand the problem."]],
+    ["Where can I get more help?",
+      ["Visit the Help page for common questions and ways to contact the team."],
+      []],
+  ]],
+];
+function qa_esc($s){return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');}
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick answers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* ===== Quick answers – clean, animated, brand-matched ===== */
-.wk-faq {
-    /* Accent is auto-matched to your site's logo colour by the script below.
-       This value is only the fallback. */
-    --wk-a: #0f766e;
-    --wk-soft: color-mix(in srgb, var(--wk-a) 10%, #ffffff);
-    --wk-mid:  color-mix(in srgb, var(--wk-a) 35%, #ffffff);
-    --wk-b:    color-mix(in srgb, var(--wk-a) 65%, #ffffff);
-    --wk-ink: #0f172a;
-    --wk-muted: #5b6678;
-    --wk-line: #e5e9f0;
-    position: relative;
-    isolation: isolate;
-    max-width: 820px;
-    margin: 28px auto;
-    padding: clamp(22px, 5vw, 56px) clamp(16px, 4vw, 40px);
-    counter-reset: wk-q;
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#0d1b36; --muted:#51607a; --line:#dfe5ef;
+  --blue:#1d4ed8; --blue-dark:#1639a8; --blue-soft:#e7eefc;
+  --teal:#0f766e; --teal-soft:#dff3f0;
+  --shadow:0 1px 2px rgba(13,27,54,.05),0 10px 30px -12px rgba(13,27,54,.18);
+  --head:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1324; --surface:#111d33; --ink:#e8eefb; --muted:#a2b1cb; --line:#22324f;
+    --blue:#3b82f6; --blue-dark:#2563eb; --blue-soft:#142a52;
+    --teal:#5eead4; --teal-soft:#0f2f2c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px -14px rgba(0,0,0,.6);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.75 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.hidden{display:none!important}
 
-/* soft animated background glow */
-.wk-faq::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -40px -20px auto -20px;
-    height: 320px;
-    background: radial-gradient(500px 220px at 50% 0%, var(--wk-soft), transparent 70%);
-    animation: wk-breathe 7s ease-in-out infinite;
-    pointer-events: none;
-}
-@keyframes wk-breathe {
-    0%, 100% { opacity: .75; transform: scale(1); }
-    50%      { opacity: 1;   transform: scale(1.06); }
-}
-@keyframes wk-fade-up {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes wk-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes wk-open {
-    from { opacity: 0; transform: translateY(-8px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
+.progress{position:fixed;inset:0 0 auto 0;height:4px;z-index:50}
+.progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .1s linear}
 
-/* heading */
-.wk-faq > h1 {
-    position: relative;
-    margin: 0 0 12px;
-    text-align: center;
-    font-size: clamp(2rem, 5vw, 3rem);
-    letter-spacing: -.025em;
-    line-height: 1.1;
-    color: var(--wk-ink);
-    animation: wk-fade-up .7s cubic-bezier(.2,.7,.2,1) both;
-}
-.wk-faq > h1::after {
-    content: "";
-    display: block;
-    width: 72px;
-    height: 5px;
-    margin: 14px auto 0;
-    border-radius: 5px;
-    background: linear-gradient(90deg, var(--wk-a), var(--wk-b));
-    transform-origin: center;
-    animation: wk-draw .8s .35s cubic-bezier(.2,.7,.2,1) both;
-}
-.wk-faq > h1 + p {
-    max-width: 560px;
-    margin: 0 auto 34px;
-    text-align: center;
-    line-height: 1.65;
-    font-size: 1.05rem;
-    color: var(--wk-muted);
-    animation: wk-fade-up .7s .12s cubic-bezier(.2,.7,.2,1) both;
-}
+/* buttons: always blue */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:0;border-radius:999px;
+  background:var(--blue);color:#fff;font:600 .96rem var(--body);text-decoration:none;cursor:pointer;
+  transition:background .15s,transform .15s,box-shadow .15s}
+.btn:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 8px 18px -8px var(--blue)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.btn.ghost:hover{background:var(--blue);color:#fff}
+.btn.small{padding:8px 16px;font-size:.88rem}
 
-/* accordion items */
-.wk-faq details.card {
-    counter-increment: wk-q;
-    position: relative;
-    margin: 0 0 14px;
-    padding: 0;
-    border-radius: 16px;
-    background: #fff;
-    border: 1px solid var(--wk-line);
-    box-shadow: 0 1px 2px rgba(15,23,42,.04);
-    overflow: hidden;
-    transition: box-shadow .3s ease, border-color .3s ease, transform .3s ease;
-    animation: wk-fade-up .6s cubic-bezier(.2,.7,.2,1) both;
-}
-.wk-faq details.card:nth-of-type(1) { animation-delay: .20s; }
-.wk-faq details.card:nth-of-type(2) { animation-delay: .28s; }
-.wk-faq details.card:nth-of-type(3) { animation-delay: .36s; }
-.wk-faq details.card:nth-of-type(4) { animation-delay: .44s; }
-.wk-faq details.card:nth-of-type(5) { animation-delay: .52s; }
+.wrap{max-width:860px;margin:0 auto;padding:20px 20px 70px}
+.topline{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px}
+.logo{font:800 1.25rem var(--head);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--blue)}
 
-/* left accent bar that grows when open */
-.wk-faq details.card::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, var(--wk-a), var(--wk-b));
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform .4s ease;
-}
-.wk-faq details.card:hover {
-    transform: translateY(-2px);
-    border-color: var(--wk-mid);
-    box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--wk-a) 45%, transparent);
-}
-.wk-faq details.card[open] {
-    border-color: var(--wk-mid);
-    box-shadow: 0 16px 34px -16px color-mix(in srgb, var(--wk-a) 50%, transparent);
-}
-.wk-faq details.card[open]::before { transform: scaleY(1); }
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:50px 36px 40px;border:1px solid var(--line);box-shadow:var(--shadow);text-align:center;
+  background:radial-gradient(900px 320px at 50% -20%,var(--blue-soft),transparent 65%),var(--surface)}
+.hero h1{margin:0 0 12px;font:800 clamp(2.1rem,5vw,3.2rem)/1.08 var(--head);letter-spacing:-.03em}
+.hero p.lead{margin:0 auto 26px;max-width:50ch;color:var(--muted);font-size:1.06rem}
+.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d2{animation-delay:.12s}.d3{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 
-/* question row */
-.wk-faq details.card > summary {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 18px 20px;
-    cursor: pointer;
-    list-style: none;
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--wk-ink);
-    user-select: none;
-    transition: color .25s ease, background .25s ease;
-}
-.wk-faq details.card > summary::-webkit-details-marker { display: none; }
-.wk-faq details.card > summary:hover { background: var(--wk-soft); }
-.wk-faq details.card[open] > summary { color: var(--wk-a); }
+/* the one memorable moment: a question bubble that types an answer */
+.bubbles{display:flex;flex-direction:column;gap:8px;max-width:380px;margin:0 auto 26px;text-align:left}
+.bub{padding:10px 16px;border-radius:18px;font-size:.93rem;max-width:88%;opacity:0;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.bub.q{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px;animation-delay:.5s}
+.bub.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px;animation-delay:1.3s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
 
-/* numbered badge */
-.wk-faq details.card > summary::before {
-    content: counter(wk-q);
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    font-size: .95rem;
-    font-weight: 800;
-    color: var(--wk-a);
-    background: var(--wk-soft);
-    transition: transform .4s cubic-bezier(.3,1.6,.5,1), background .3s ease, color .3s ease;
-}
-.wk-faq details.card:hover > summary::before { transform: scale(1.1) rotate(-6deg); }
-.wk-faq details.card[open] > summary::before {
-    color: #fff;
-    background: linear-gradient(135deg, var(--wk-a), var(--wk-b));
-}
+.search{position:relative;max-width:520px;margin:0 auto}
+.search input{width:100%;padding:15px 20px 15px 48px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+.search input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--muted)}
 
-/* plus icon that rotates into a cross */
-.wk-faq details.card > summary::after {
-    content: "+";
-    margin-left: auto;
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-size: 1.4rem;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--wk-a);
-    border: 1.5px solid var(--wk-mid);
-    transition: transform .4s cubic-bezier(.3,1.4,.5,1), background .3s ease, color .3s ease;
-}
-.wk-faq details.card[open] > summary::after {
-    transform: rotate(135deg);
-    color: #fff;
-    background: var(--wk-a);
-    border-color: var(--wk-a);
-}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:28px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:600 .9rem var(--body);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 
-/* answer */
-.wk-faq details.card > p {
-    margin: 0;
-    padding: 2px 22px 22px 68px;
-    line-height: 1.7;
-    color: var(--wk-muted);
-}
-.wk-faq details.card[open] > p {
-    animation: wk-open .45s cubic-bezier(.2,.7,.2,1) both;
-}
+/* accordion */
+.group{margin:26px 0 8px;font:700 1.05rem var(--head);color:var(--muted)}
+details{margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;
+  transition:border-color .25s,box-shadow .25s;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+details:hover{border-color:var(--blue)}
+details[open]{border-color:var(--blue);box-shadow:var(--shadow)}
+summary{cursor:pointer;list-style:none;padding:18px 20px;font:600 1.05rem var(--body);display:flex;justify-content:space-between;gap:14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--blue);
+  color:var(--blue);font:400 1.4rem/1 var(--body);transition:transform .3s,background .2s,color .2s}
+details[open] summary{color:var(--blue)}
+details[open] summary::after{transform:rotate(135deg);background:var(--blue);color:#fff}
+.ans{padding:0 20px 20px;color:var(--muted);animation:fade .35s ease both}
+.ans p{margin:0 0 10px;max-width:64ch}
+.ans ul{margin:0 0 12px;padding-left:20px;max-width:64ch}
+.ans li{margin:5px 0}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.helpful{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.9rem}
+.helpful .done{color:var(--teal);font-weight:600}
 
-/* call to action */
-.wk-faq > p:last-child {
-    margin: 34px 0 0;
-    text-align: center;
-    animation: wk-fade-up .7s .7s cubic-bezier(.2,.7,.2,1) both;
-}
-.wk-faq .btn {
-    position: relative;
-    overflow: hidden;
-    display: inline-block;
-    padding: 14px 30px;
-    border-radius: 999px;
-    font-weight: 700;
-    text-decoration: none;
-    color: #fff;
-    background: linear-gradient(135deg, var(--wk-a), color-mix(in srgb, var(--wk-a) 70%, #000));
-    box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--wk-a) 80%, transparent);
-    transition: transform .3s ease, box-shadow .3s ease;
-}
-.wk-faq .btn::after {
-    content: "";
-    position: absolute;
-    top: 0; left: -80%;
-    width: 50%; height: 100%;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
-    transform: skewX(-20deg);
-    transition: left .7s ease;
-}
-.wk-faq .btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 20px 34px -12px color-mix(in srgb, var(--wk-a) 85%, transparent);
-}
-.wk-faq .btn:hover::after { left: 130%; }
+.none{padding:34px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
 
-.wk-faq summary:focus-visible,
-.wk-faq .btn:focus-visible {
-    outline: 3px solid var(--wk-mid);
-    outline-offset: 2px;
+/* privacy strip */
+.pstrip{display:flex;gap:18px;align-items:center;margin-top:40px;padding:24px 26px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.pstrip .ic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--blue);color:#fff;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.45)}60%{box-shadow:0 0 0 16px rgba(29,78,216,0)}}
+.pstrip b{display:block;font:700 1.1rem var(--head)}
+.pstrip span{color:var(--muted);font-size:.94rem}
+.pstrip .btn{margin-left:auto;flex:none}
+
+.cta{margin-top:30px;padding:44px 28px;text-align:center;border-radius:26px;background:var(--blue);color:#fff}
+.cta h2{margin:0 0 8px;font:800 clamp(1.4rem,3vw,1.9rem) var(--head);letter-spacing:-.02em}
+.cta p{margin:0 auto 20px;max-width:46ch;color:rgba(255,255,255,.85)}
+.cta .btn{background:#fff;color:var(--blue-dark)}
+.cta .btn:hover{background:#e7eefc}
+.foot{margin-top:24px;text-align:center;font-size:.88rem;color:var(--muted)}
+.foot a{margin:0 8px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;padding:12px 20px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:.92rem;transition:all .3s;z-index:60;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;padding:0;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s,background .15s,transform .15s}
+.totop.show{opacity:1;pointer-events:auto}
+
+@media (max-width:620px){
+  .hero{padding:34px 20px 28px}
+  .pstrip{flex-direction:column;align-items:flex-start}
+  .pstrip .btn{margin-left:0}
+  summary{padding:15px 16px;font-size:1rem}
+  .ans{padding:0 16px 18px}
 }
-@media (max-width: 560px) {
-    .wk-faq details.card > summary { padding: 15px 14px; font-size: 1rem; gap: 10px; }
-    .wk-faq details.card > p { padding: 0 16px 18px 16px; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .wk-faq *, .wk-faq::before {
-        animation: none !important;
-        transition: none !important;
-    }
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .bub{opacity:1}
+  html{scroll-behavior:auto}
 }
 </style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
 
-<section class="wk-faq" aria-labelledby="answers-title">
-    <h1 id="answers-title">Quick answers</h1>
-    <p>Helpful details about finding a worker, arranging a job, and getting support.</p>
+<div class="wrap">
 
-    <details class="card">
-        <summary>How do I post a job?</summary>
-        <p>Register or sign in as a customer, choose Post Job, and enter the service and job details. Workers can then respond with offers.</p>
-    </details>
-    <details class="card">
-        <summary>Can I choose a specific worker?</summary>
-        <p>Yes. Browse worker profiles and use the Hire option on a profile to send a request to that worker.</p>
-    </details>
-    <details class="card">
-        <summary>How do I become a verified worker?</summary>
-        <p>Create a worker account, open Get Verified, and submit your ID for admin review. The verified badge appears after approval.</p>
-    </details>
-    <details class="card">
-        <summary>How do payments work?</summary>
-        <p>Review the payment options and amount shown on the job's payment page. Payment methods can vary by job and configuration.</p>
-    </details>
-    <details class="card">
-        <summary>How can I report a problem with a job?</summary>
-        <p>Open the job page and use Report a problem, or contact the team from the Help page.</p>
-    </details>
+  <div class="topline">
+    <a class="logo" href="<?php echo qa_esc($home); ?>">Work<span>onnect</span></a>
+    <a class="btn small" id="backBtn" href="<?php echo qa_esc($home); ?>" aria-label="Go back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back
+    </a>
+  </div>
 
-    <p><a class="btn" href="help.php">More help and contact options</a></p>
-</section>
+  <header class="hero">
+    <h1 class="in">Quick answers</h1>
+    <p class="lead in d2">Helpful details about finding a worker, arranging a job, getting paid and keeping your data safe.</p>
+    <div class="bubbles" aria-hidden="true">
+      <div class="bub q">How do I post a job?</div>
+      <div class="bub a">Sign in, choose Post Job and add the details. Workers will send you offers.</div>
+    </div>
+    <div class="search in d3">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Search for an answer" aria-label="Search answers" autocomplete="off">
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="chips" id="chips" role="group" aria-label="Filter by topic">
+      <button class="chip" type="button" data-cat="all" aria-pressed="true">All</button>
+      <?php foreach ($faqs as $key => $grp): ?>
+        <button class="chip" type="button" data-cat="<?php echo qa_esc($key); ?>" aria-pressed="false"><?php echo qa_esc($grp[0]); ?></button>
+      <?php endforeach; ?>
+    </div>
+    <button class="btn ghost small" type="button" id="expand">Open all</button>
+  </div>
+
+  <main id="list">
+    <?php foreach ($faqs as $key => $grp): ?>
+      <div class="cat" data-cat="<?php echo qa_esc($key); ?>">
+        <h2 class="group"><?php echo qa_esc($grp[0]); ?></h2>
+        <?php foreach ($grp[1] as $i => $f): ?>
+          <details style="animation-delay:<?php echo number_format(0.15 + $i * 0.07, 2); ?>s">
+            <summary><?php echo qa_esc($f[0]); ?></summary>
+            <div class="ans">
+              <?php foreach ($f[1] as $p): ?><p><?php echo qa_esc($p); ?></p><?php endforeach; ?>
+              <?php if (!empty($f[2])): ?><ul><?php foreach ($f[2] as $li): ?><li><?php echo qa_esc($li); ?></li><?php endforeach; ?></ul><?php endif; ?>
+              <div class="helpful">
+                <span>Was this helpful?</span>
+                <button class="btn ghost small vote" type="button">Yes</button>
+                <button class="btn ghost small vote" type="button">Not really</button>
+              </div>
+            </div>
+          </details>
+        <?php endforeach; ?>
+      </div>
+    <?php endforeach; ?>
+    <div class="none hidden" id="none">No answers match your search. Try a different word, or visit Help.</div>
+  </main>
+
+  <aside class="pstrip">
+    <div class="ic" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div><b>Your privacy comes first</b><span>We never sell your data, ID proof stays private, and you can delete your account when you like.</span></div>
+    <a class="btn" href="<?php echo qa_esc($privacy); ?>">Privacy policy</a>
+  </aside>
+
+  <section class="cta">
+    <h2>Still need help?</h2>
+    <p>Our team can help with anything these answers do not cover.</p>
+    <a class="btn" href="<?php echo qa_esc($help); ?>">More help and contact options</a>
+  </section>
+
+  <p class="foot"><a href="<?php echo qa_esc($why); ?>">Why Workonnect</a><a href="<?php echo qa_esc($privacy); ?>">Privacy policy</a></p>
+</div>
+
+<button class="btn totop" id="totop" type="button" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* Cosmetic only: pick up the site's own brand colour from the logo so this
-   page matches the rest of the site. Falls back to the CSS default. */
-(function () {
-    try {
-        var logo = document.querySelector('.logo span');
-        var faq = document.querySelector('.wk-faq');
-        if (!logo || !faq) return;
-        var c = getComputedStyle(logo).color;
-        if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') {
-            faq.style.setProperty('--wk-a', c);
-        }
-    } catch (e) {}
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  // back button: previous page on this site, otherwise the home page
+  $('#backBtn').addEventListener('click',function(e){
+    var same=false;
+    try{same=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}
+    if(same&&history.length>1){e.preventDefault();history.back()}
+  });
+
+  // progress + back to top
+  var bar=$('#bar'), top=$('#totop');
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';
+    top.classList.toggle('show',h.scrollTop>500);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  top.addEventListener('click',function(){window.scrollTo({top:0})});
+
+  // search + topic filter
+  var q=$('#q'), none=$('#none'), cat='all';
+  function apply(){
+    var t=q.value.trim().toLowerCase(), total=0;
+    $$('.cat').forEach(function(c){
+      var any=0;
+      $$('details',c).forEach(function(d){
+        var ok=(cat==='all'||c.dataset.cat===cat)&&(!t||d.textContent.toLowerCase().indexOf(t)>-1);
+        d.classList.toggle('hidden',!ok);
+        if(ok){any++;total++;if(t&&!d.open)d.open=true}
+      });
+      c.classList.toggle('hidden',!any);
+    });
+    none.classList.toggle('hidden',total>0);
+  }
+  q.addEventListener('input',apply);
+  $$('.chip').forEach(function(b){
+    b.addEventListener('click',function(){
+      cat=b.dataset.cat;
+      $$('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      apply();
+    });
+  });
+
+  // open / close all
+  var open=false, ex=$('#expand');
+  ex.addEventListener('click',function(){
+    open=!open;
+    $$('details').forEach(function(d){if(!d.classList.contains('hidden'))d.open=open});
+    ex.textContent=open?'Close all':'Open all';
+  });
+
+  // helpful votes
+  var toast=$('#toast'),tm;
+  function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('show')},2200)}
+  $$('.vote').forEach(function(b){
+    b.addEventListener('click',function(){
+      var box=b.parentNode;
+      box.innerHTML='<span class="done">Thanks for your feedback</span>';
+      say('Thanks for your feedback');
+    });
+  });
 })();
 </script>
-<?php foot(); ?>
+</body>
+</html>
