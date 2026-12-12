@@ -31,6 +31,7 @@ Customers can publish jobs, compare offers, schedule visits, communicate with wo
 ### Customer
 
 - Register and verify an account
+- Recover a forgotten password
 - Create service requests and saved addresses
 - Search workers by skill, location, rating, and availability
 - Receive offers and compare price, distance, rating, and experience
@@ -53,11 +54,19 @@ Customers can publish jobs, compare offers, schedule visits, communicate with wo
 
 - Manage users and categories
 - Verify worker identities and certificates
+- Use an additional email verification step for administrator sign-in
 - Review complaints and service disputes
 - Publish announcements
 - Verify QR and split-QR payments
 - Process settlements and monitor payment status
 - View login history and marketplace analytics
+
+### Account protection
+
+- Email verification during account registration
+- Password-reset flow for account recovery
+- Session-based access checks for customer, worker, and administrator pages
+- CSRF tokens on form submissions
 
 ---
 
