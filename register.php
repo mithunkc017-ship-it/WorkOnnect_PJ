@@ -214,7 +214,7 @@ echo $wf("Your skill", "hardware", $mi("hardware"), $dd("skill", "skill", $opts,
 <div class="full"><label class="tk"><input type="checkbox" name="terms" value="1" required><span class="box"></span><span><?= $kn
     ? 'ನಾನು Workonnect <a href="terms.php" target="_blank">ನಿಯಮಗಳು</a> ಮತ್ತು <a href="privacy.php" target="_blank">ಗೌಪ್ಯತಾ ನೀತಿ</a>ಯನ್ನು ಒಪ್ಪುತ್ತೇನೆ.'
     : 'I agree to the Workonnect <a href="terms.php" target="_blank">Terms</a> and <a href="privacy.php" target="_blank">Privacy Policy</a>.' ?></span></label></div>
-<div class="full"><button class="cta" data-busy="<?= e(t("Creating…")) ?>"><b class="rk material-icons">rocket_launch</b><span>Create account</span><b class="go">→</b></button></div>
+<div class="full"><button class="cta reg-btn" data-busy="<?= e(t("Creating…")) ?>"><b class="rk material-icons">rocket_launch</b><span>Create account</span><b class="go">→</b></button></div>
 </div>
 <script>
 (function(){
@@ -262,6 +262,95 @@ echo $wf("Your skill", "hardware", $mi("hardware"), $dd("skill", "skill", $opts,
   });
   document.addEventListener("click",function(){closeAll()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+})();
+</script>
+
+<style>
+/* ===== Animated Create account button (visual only) ===== */
+.authcard .cta.reg-btn{
+  overflow:hidden; isolation:isolate;
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,filter .15s ease;
+}
+.authcard .cta.reg-btn>*{position:relative;z-index:1}
+.authcard .cta.reg-btn .go{position:absolute;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s ease,background .2s}
+.authcard .cta.reg-btn .rk{display:inline-block;animation:rb-bob 2.6s ease-in-out infinite;transition:transform .45s cubic-bezier(.5,0,.3,1),opacity .3s ease}
+@keyframes rb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* light that sweeps across (on hover, and now and then while idle) */
+.authcard .cta.reg-btn::before{
+  content:""; position:absolute; z-index:0; top:0; bottom:0; left:0; width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:translateX(-140%) skewX(-20deg); pointer-events:none;
+  animation:rb-idle 5s ease-in-out 1.2s infinite;
+}
+@keyframes rb-idle{0%,70%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+
+.authcard .cta.reg-btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 30px rgba(37,99,235,.42)!important;
+}
+.authcard .cta.reg-btn:hover:not(:disabled)::before{animation:rb-hover .8s ease forwards}
+@keyframes rb-hover{from{transform:translateX(-140%) skewX(-20deg)}to{transform:translateX(330%) skewX(-20deg)}}
+.authcard .cta.reg-btn:hover:not(:disabled) .go{transform:translateY(-50%) translateX(5px);background:rgba(255,255,255,.3)}
+.authcard .cta.reg-btn:hover:not(:disabled) .rk{animation:none;transform:translate(3px,-3px) rotate(-6deg)}
+.authcard .cta.reg-btn:active:not(:disabled){transform:translateY(0) scale(.97)}
+.authcard .cta.reg-btn:focus-visible{outline:3px solid #93b4ff;outline-offset:3px}
+
+/* click ripple */
+.authcard .cta.reg-btn .rb-ripple{
+  position:absolute; z-index:0; border-radius:50%; pointer-events:none;
+  width:12px; height:12px; margin:-6px 0 0 -6px;
+  background:rgba(255,255,255,.55); transform:scale(0);
+  animation:rb-rip .65s ease-out forwards;
+}
+@keyframes rb-rip{to{transform:scale(34);opacity:0}}
+
+/* sending: rocket launches, arrow leaves, spinner and moving light appear */
+.authcard .cta.reg-btn.is-loading,
+.authcard .cta.reg-btn:disabled{cursor:progress; opacity:.92}
+.authcard .cta.reg-btn.is-loading::before,
+.authcard .cta.reg-btn:disabled::before{animation:rb-hover 1.1s linear infinite}
+.authcard .cta.reg-btn.is-loading .rk,
+.authcard .cta.reg-btn:disabled .rk{animation:none;transform:translate(26px,-34px) rotate(-6deg);opacity:0}
+.authcard .cta.reg-btn.is-loading .go,
+.authcard .cta.reg-btn:disabled .go{transform:translateY(-50%) translateX(56px);opacity:0}
+.authcard .cta.reg-btn.is-loading::after,
+.authcard .cta.reg-btn:disabled::after{
+  content:""; position:absolute; z-index:1; right:20px; top:50%;
+  width:20px; height:20px; margin-top:-10px; border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.35); border-top-color:#fff;
+  animation:rb-spin .7s linear infinite;
+}
+@keyframes rb-spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .authcard .cta.reg-btn,.authcard .cta.reg-btn *,
+  .authcard .cta.reg-btn::before,.authcard .cta.reg-btn::after{animation:none!important;transition:none!important}
+}
+</style>
+<script>
+/* Visual only: ripple on click and a "sending" look when the form is submitted.
+   It never blocks, delays or changes the form submission. */
+(function () {
+  var btn = document.querySelector('.reg-btn');
+  if (!btn) return;
+  btn.addEventListener('click', function (e) {
+    var r = btn.getBoundingClientRect();
+    var d = document.createElement('i');
+    d.className = 'rb-ripple';
+    d.style.left = ((e.clientX - r.left) || r.width / 2) + 'px';
+    d.style.top  = ((e.clientY - r.top)  || r.height / 2) + 'px';
+    btn.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 700);
+  });
+  if (btn.form) {
+    btn.form.addEventListener('submit', function () {
+      setTimeout(function () { btn.classList.add('is-loading'); }, 0);
+    });
+  }
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted) btn.classList.remove('is-loading');
+  });
 })();
 </script>
 <?php
