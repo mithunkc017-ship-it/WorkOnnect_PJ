@@ -366,6 +366,55 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 #wai .wai-sm{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px -14px 0;padding:9px 16px;
   background:rgba(214,230,255,.6);color:#1b3a6e;font-size:.72rem;font-weight:500;line-height:1.4;text-align:left}
 #wai .wai-sm::before{content:"";flex:none;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a8c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+
+
+
+/* ===== Layout fix: header, language bar, input, footer ===== */
+#wai .wai-win{right:20px;bottom:92px;width:min(400px,calc(100vw - 32px));height:min(680px,calc(100vh - 112px));
+  border-radius:22px;background:#eef5ff}
+#wai .wai-head,#wai .wai-bar,#wai .wai-strip,#wai .wai-foot{flex:none}
+#wai .wai-msgs{flex:1 1 0;min-height:0;overscroll-behavior:contain}
+
+/* header: one tidy row */
+#wai .wai-head{gap:8px;padding:14px 12px;align-items:center}
+#wai .wai-av{width:44px;height:44px;margin-right:2px}
+#wai .wai-ht{overflow:hidden}
+#wai .wai-ht b{font-size:1.05rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wai .wai-ht b::after{content:none}
+#wai .wai-ht small{display:block;margin-top:2px;font-size:.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wai .wai-ht small::before{display:inline-block;width:8px;height:8px;margin-right:6px;box-shadow:none}
+#wai .wai-ib{width:34px;height:34px;flex:none}
+#wai .wai-ib svg{width:18px;height:18px}
+
+/* language bar: sits below the header, no overlap */
+#wai .wai-bar{margin:0;padding:8px 12px;border-radius:0;border-bottom:1px solid var(--line);box-shadow:none;
+  justify-content:space-between}
+#wai .wai-bar #waiBarL{flex:1;min-width:0;max-width:none;display:block;font-size:.76rem;color:var(--mute)}
+#wai .wai-bar .lg{flex:none;margin:0}
+#wai .wai-bar .lg button{padding:5px 11px;font-size:.78rem}
+
+/* quick replies */
+#wai .wai-strip{padding:8px 12px}
+
+/* bottom area */
+#wai .wai-foot,#wai .wai-strip.has+.wai-foot{padding:10px 12px 0;background:#fff;border-top:1px solid var(--line)}
+#wai .wai-in{display:flex;align-items:flex-end;gap:6px;padding:5px;border-radius:26px}
+#wai .wai-in textarea{align-self:center;border:0;padding:8px 6px 8px 12px;min-height:38px;line-height:1.4;font-size:.95rem}
+#wai .wai-in .mic,#wai .wai-in .send{width:40px;height:40px}
+#wai .wai-hint{margin:4px 0 0;padding:4px;font-size:.74rem}
+#wai .wai-sm{justify-content:flex-start;margin:4px -12px 0;padding:8px 14px;font-size:.69rem;background:#eaf2ff}
+
+/* phones: full screen */
+@media(max-width:560px){
+  #wai .wai-win{inset:0;width:100%;height:100vh;height:100dvh;border-radius:0}
+  #wai .wai-in textarea{font-size:16px} /* stops iPhone zooming in */
+  #wai .wai-sm{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+}
+/* short screens: give the conversation more room */
+@media(max-height:620px){
+  #wai .wai-hint{display:none}
+  #wai .wai-head{padding:10px 12px}
+}
 </style>
 
 <button class="wai-fab" id="waiFab" aria-label="Open WorkOnnect AI"><span class="tip" id="waiTip" role="status"><b id="waiTipT"></b><i id="waiTipX" role="button" aria-label="Close">×</i></span>
@@ -396,7 +445,6 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
       <button class="send" id="waiSend"></button>
     </div>
     <button type="button" id="waiHint" class="wai-hint">🎙️ Tap the mic and speak in Kannada, Hindi or English ›</button>
-    <div class="wai-sm" id="waiFoot"></div>
     <div class="wai-sm" id="waiFoot"></div>
   </div>
   <div class="wai-toast" id="waiToast" role="status"></div>
