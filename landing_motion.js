@@ -537,3 +537,162 @@
 
 
 
+
+
+/* Poster showcase v2: extra animation for "What do you need done today?" (only touches [data-wm-slider]) */
+(function () {
+  "use strict";
+  var stage = document.querySelector("[data-wm-slider]");
+  if (!stage) return;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var slides = $$(".wm-slide", stage), n = slides.length;
+  if (!n) return;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* headline: split into words so each one can slide up on its own */
+  slides.forEach(function (s) {
+    var h = $("h3", s);
+    if (!h || h.querySelector(".wm-ps-w")) return;
+    var words = h.textContent.trim().split(/\s+/);
+    h.setAttribute("aria-label", words.join(" "));
+    h.textContent = "";
+    words.forEach(function (w, i) {
+      var o = document.createElement("span"), inner = document.createElement("span");
+      o.className = "wm-ps-w"; o.setAttribute("aria-hidden", "true");
+      inner.style.setProperty("--i", i); inner.textContent = w;
+      o.appendChild(inner); h.appendChild(o);
+      if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
+    });
+  });
+
+  /* real photos behind the posters: uses photos from media/photos when the gallery exists.
+     A photo whose file name contains the service name (electrician-1.jpg) is used for that poster. */
+  var photos = $$(".wm-ph[data-o]").map(function (f) { return f.getAttribute("data-src"); }).filter(Boolean);
+  function norm(t) { try { t = decodeURIComponent(t); } catch (e) {} return t.toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  var names = slides.map(function (s) { var t = $(".wm-tag", s); return t ? t.textContent.trim() : ""; });
+  var matched = names.map(function (nm) {
+    var key = norm(nm); if (!key) return null;
+    return photos.filter(function (p) { return norm(p.split("/").pop()).indexOf(key) > -1; })[0] || null;
+  });
+  var anyMatch = matched.some(Boolean);
+
+  function addPhoto(s, src, nm) {
+    var im = new Image();
+    im.className = "wm-ps-photo"; im.alt = ""; im.decoding = "async"; im.src = src;
+    s.insertBefore(im, s.firstChild);
+    var art = s.querySelector(".wm-art");
+    if (art) {
+      var fr = document.createElement("div");
+      fr.className = "wm-ps-pic"; fr.setAttribute("aria-hidden", "true");
+      var i2 = new Image(); i2.alt = ""; i2.src = src;
+      fr.appendChild(i2);
+      art.appendChild(fr);
+    }
+    s.classList.add("has-pic");
+  }
+
+  slides.forEach(function (s, idx) {
+    var ghost = document.createElement("span");
+    ghost.className = "wm-ps-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.textContent = names[idx];
+    s.appendChild(ghost);
+
+    /* real photo: looks for media/services/<service>.jpg (or .jpeg .webp .png), then media/photos/<service>.*,
+       then a gallery photo whose name contains the service. Example: media/services/electrician.jpg */
+    var slug = names[idx].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var cands = [];
+    ["media/services/", "media/photos/"].forEach(function (d) {
+      ["jpg", "jpeg", "webp", "png"].forEach(function (x) { cands.push(d + slug + "." + x); });
+    });
+    if (matched[idx]) cands.unshift(matched[idx]);
+    if (!anyMatch && photos.length) cands.push(photos[idx % photos.length]);
+    (function tryNext(k) {
+      if (k >= cands.length || !slug) return;
+      var t = new Image();
+      t.onload = function () { addPhoto(s, cands[k], names[idx]); };
+      t.onerror = function () { tryNext(k + 1); };
+      t.src = cands[k];
+    })(0);
+
+    if (reduce) return;
+    var fx = document.createElement("div"), h = "";
+    fx.className = "wm-ps-fx"; fx.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < 10; k++) {
+      h += '<i class="p" style="--x:' + rnd(3, 96).toFixed(1) + '%;--s:' + rnd(4, 9).toFixed(1) + 'px;--t:' + rnd(7, 13).toFixed(1) + 's;--d:-' + rnd(0, 12).toFixed(1) + 's;--dx:' + rnd(-50, 50).toFixed(0) + 'px"></i>';
+    }
+    fx.innerHTML = h + '<i class="b b1"></i><i class="b b2"></i>';
+    s.appendChild(fx);
+
+    /* small service icons orbiting the big one (icons of the other posters) */
+    var art = $(".wm-art", s);
+    if (art && n > 1) {
+      var orbit = document.createElement("div"), cnt = Math.min(3, n - 1), oh = "";
+      orbit.className = "wm-ps-orbit"; orbit.setAttribute("aria-hidden", "true");
+      for (var j = 1; j <= cnt; j++) {
+        var u = $(".wm-big use", slides[(idx + j) % n]);
+        var href = u && (u.getAttribute("href") || u.getAttribute("xlink:href"));
+        if (!href) continue;
+        oh += '<b style="--a:' + Math.round((360 / cnt) * (j - 1) + 30) + 'deg"><span><svg class="wk-i" aria-hidden="true" focusable="false"><use href="' + href + '"/></svg></span></b>';
+      }
+      orbit.innerHTML = oh;
+      art.insertBefore(orbit, art.firstChild);
+    }
+  });
+
+  /* counter 01 / 06 */
+  var count = document.createElement("div");
+  count.className = "wm-ps-count"; count.setAttribute("aria-hidden", "true");
+  count.innerHTML = "<b>01</b><span>/ " + (n < 10 ? "0" + n : n) + "</span>";
+  stage.appendChild(count);
+  var cb = $("b", count);
+  function setCount(i) {
+    cb.textContent = (i + 1 < 10 ? "0" : "") + (i + 1);
+    cb.classList.remove("tick"); void cb.offsetWidth; cb.classList.add("tick");
+  }
+
+  /* slide changes: fly the old one out, the new one in, in the direction of travel */
+  var last = -1;
+  slides.forEach(function (s, i) { if (s.classList.contains("is-active")) last = i; });
+  if (last > -1) cb.textContent = (last + 1 < 10 ? "0" : "") + (last + 1);
+  var mo = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      var s = m.target, was = (m.oldValue || "").split(/\s+/).indexOf("is-active") > -1, is = s.classList.contains("is-active");
+      if (was && !is) {
+        s.classList.add("is-leaving");
+        setTimeout(function () { s.classList.remove("is-leaving"); }, 1000);
+      } else if (!was && is) {
+        s.classList.remove("is-leaving");
+        var i = slides.indexOf(s), dir = 1;
+        if (last > -1 && i !== last) {
+          dir = i > last ? 1 : -1;
+          if (last === n - 1 && i === 0) dir = 1;
+          if (last === 0 && i === n - 1) dir = -1;
+        }
+        stage.style.setProperty("--dir", dir);
+        last = i; setCount(i);
+      }
+    });
+  });
+  slides.forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ["class"], attributeOldValue: true }); });
+
+  /* mouse parallax + 3D tilt (smoothly follows the pointer, settles when it leaves) */
+  if (fine && !reduce) {
+    var tx = 0, ty = 0, cx = 0, cy = 0, run = false;
+    var loop = function () {
+      cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09;
+      stage.style.setProperty("--px", cx.toFixed(3));
+      stage.style.setProperty("--py", cy.toFixed(3));
+      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) requestAnimationFrame(loop); else run = false;
+    };
+    var kick = function () { if (!run) { run = true; requestAnimationFrame(loop); } };
+    stage.addEventListener("pointermove", function (e) {
+      var r = stage.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      kick();
+    });
+    stage.addEventListener("pointerleave", function () { tx = 0; ty = 0; kick(); });
+  }
+})();
