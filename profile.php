@@ -11,8 +11,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         @getimagesize($_FILES["photo"]["tmp_name"]) &&
         $_FILES["photo"]["size"] < 2000000
     ) {
-        $photo = "uploads/p" . $u["id"] . "_" . time() . ".jpg";
-        move_uploaded_file($_FILES["photo"]["tmp_name"], $photo);
+        if (!is_dir(__DIR__ . "/uploads")) {
+            mkdir(__DIR__ . "/uploads", 0755, true);
+        }
+        $ext = strtolower(pathinfo($_FILES["photo"]["name"], PATHINFO_EXTENSION));
+        $new = "uploads/p" . $u["id"] . "_" . time() . "." . $ext;
+        if (move_uploaded_file($_FILES["photo"]["tmp_name"], __DIR__ . "/" . $new)) {
+            $photo = $new;
+        }
     }
     $pdo->prepare(
         "UPDATE users SET experience=?,bio=?,photo=?,skill=?,available=?,lat=?,lng=?,work_days=?,work_from=?,work_to=?,area=? WHERE id=?",
@@ -139,6 +145,52 @@ body{margin:0;padding:72px 16px 40px;font-family:system-ui,-apple-system,"Segoe 
 .pf-tile small{color:var(--pf-mute);font-size:12px}
 .pf-tile .pf-go{margin-left:auto;color:var(--pf-mute);font-size:20px;transition:transform .2s,color .2s}
 .pf-tile:hover .pf-go{transform:translateX(3px);color:var(--pf-accent)}
+
+/* ---------- Animated upload button (replaces the plain "Choose file" box) ---------- */
+.up{position:relative}
+/* the real file input stays in the form and keeps working; it is only hidden visually */
+.pf .up .up-input{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
+.up-btn{position:relative;display:flex;align-items:center;gap:14px;min-height:80px;padding:14px 18px;border-radius:18px;cursor:pointer;
+  overflow:hidden;isolation:isolate;color:#fff;user-select:none;
+  background:linear-gradient(120deg,#1d4ed8,#3b82f6,#1e40af);background-size:200% 200%;animation:up-bg 9s ease infinite;
+  box-shadow:0 12px 26px -12px rgba(37,99,235,.85);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
+.up-btn:hover{transform:translateY(-2px);box-shadow:0 18px 32px -12px rgba(37,99,235,.95)}
+.up-btn:active{transform:scale(.985)}
+.up-input:focus-visible+.up-btn{outline:3px solid #93b4ff;outline-offset:3px}
+@keyframes up-bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* WebGL shader layer sits behind the text; it fades in only if the browser supports it */
+.up-shader{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:0;transition:opacity .6s ease}
+.up.gl .up-shader{opacity:1}
+/* soft dark veil so the white text always stays readable */
+.up-btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,20,70,.5),rgba(8,20,70,0) 75%)}
+
+.up-ic{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:27px;
+  background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);animation:up-bob 2.6s ease-in-out infinite;
+  transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes up-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.up-btn:hover .up-ic{animation-duration:1.2s}
+.up-txt{display:flex;flex-direction:column;min-width:0}
+.up-txt b{font-size:15px;line-height:1.3;text-shadow:0 1px 8px rgba(8,20,70,.35)}
+.up-txt small{font-size:12.5px;opacity:.9;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-thumb{margin-left:auto;flex:none;width:48px;height:48px;border-radius:14px;overflow:hidden;display:none;
+  box-shadow:0 0 0 2px rgba(255,255,255,.8);animation:up-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.up-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes up-pop{from{transform:scale(.4) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+
+/* states */
+.up.has .up-thumb{display:block}
+.up.has .up-ic{animation:none;background:rgba(255,255,255,.28)}
+.up.drag .up-btn{transform:scale(1.02);outline:2px dashed rgba(255,255,255,.9);outline-offset:-8px;
+  box-shadow:0 20px 36px -12px rgba(37,99,235,1)}
+.up.bad .up-txt small{color:#fde68a;opacity:1;white-space:normal}
+
+@media (prefers-reduced-motion:reduce){
+  .up-btn,.up-ic,.up-thumb{animation:none!important;transition:none!important}
+}
 
 /* ---------- Clock picker ---------- */
 .pk-ov{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px}
@@ -272,7 +324,15 @@ body{margin:0;padding:72px 16px 40px;font-family:system-ui,-apple-system,"Segoe 
     </div>
     <div class="pf-field">
       <span class="pf-lab">Profile photo</span>
-      <input type="file" name="photo" accept="image/*">
+      <div class="up" id="up">
+        <input class="up-input" type="file" name="photo" id="photo" accept="image/*">
+        <label class="up-btn" for="photo">
+          <canvas class="up-shader" aria-hidden="true"></canvas>
+          <span class="up-ic material-icons" id="upIcon" aria-hidden="true">cloud_upload</span>
+          <span class="up-txt"><b id="upTitle">Upload a photo</b><small id="upSub">Click here or drop an image. JPG, PNG or WebP, up to 2 MB.</small></span>
+          <span class="up-thumb" id="upThumb" aria-hidden="true"></span>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -388,6 +448,156 @@ body{margin:0;padding:72px 16px 40px;font-family:system-ui,-apple-system,"Segoe 
       if(e.key==='Enter'||e.key===' '){e.preventDefault();open(inp)}
     });
   });
+})();
+</script>
+
+<script>
+/* Animated upload button. The real <input type="file" name="photo"> is still in
+   the form and is submitted exactly as before; this only adds the look, a drag
+   and drop area, a small preview and a flowing shader background. */
+(function () {
+  var wrap = document.getElementById('up');
+  if (!wrap) return;
+  var input = document.getElementById('photo'),
+      btn   = wrap.querySelector('.up-btn'),
+      cv    = wrap.querySelector('.up-shader'),
+      ic    = document.getElementById('upIcon'),
+      title = document.getElementById('upTitle'),
+      sub   = document.getElementById('upSub'),
+      thumb = document.getElementById('upThumb'),
+      av    = document.querySelector('.pf-av');
+  var DEF_T = title.textContent, DEF_S = sub.textContent, DEF_AV = av ? av.innerHTML : '', url = null;
+  var glow = { k: 0 };   // 0 idle, 1 hover or dragging (read by the shader)
+
+  function reset() {
+    wrap.classList.remove('has', 'bad');
+    ic.textContent = 'cloud_upload';
+    title.textContent = DEF_T; sub.textContent = DEF_S;
+    thumb.innerHTML = '';
+    if (av) av.innerHTML = DEF_AV;
+    if (url) { URL.revokeObjectURL(url); url = null; }
+  }
+  function bad(msg) {
+    input.value = '';
+    reset();
+    wrap.classList.add('bad');
+    title.textContent = 'Try another photo';
+    sub.textContent = msg;
+  }
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    if (!f) { reset(); return; }
+    if (!/\.(jpe?g|png|webp)$/i.test(f.name) || (f.type && f.type.indexOf('image/') !== 0)) {
+      bad('Please choose a JPG, PNG or WebP image.'); return;
+    }
+    if (f.size >= 2000000) { bad('That photo is over 2 MB. Choose a smaller one.'); return; }
+    reset();
+    url = URL.createObjectURL(f);
+    wrap.classList.add('has');
+    ic.textContent = 'check_circle';
+    title.textContent = 'Photo ready';
+    sub.textContent = f.name + '. Click Save Profile to keep it.';
+    thumb.innerHTML = '<img alt="" src="' + url + '">';
+    if (av) av.innerHTML = '<img alt="" src="' + url + '">';
+  });
+
+  // drag and drop onto the button
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    btn.addEventListener(ev, function (e) { e.preventDefault(); wrap.classList.add('drag'); glow.k = 1; });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    btn.addEventListener(ev, function (e) { e.preventDefault(); wrap.classList.remove('drag'); glow.k = 0; });
+  });
+  btn.addEventListener('drop', function (e) {
+    var fl = e.dataTransfer && e.dataTransfer.files;
+    if (fl && fl.length) {
+      try { input.files = fl; } catch (x) { return; }
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+
+  /* ---------- WebGL shader background (falls back to the CSS gradient) ---------- */
+  var gl = null;
+  try { gl = cv.getContext('webgl', { antialias: false, alpha: true }); } catch (e) {}
+  if (!gl) return;
+
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var FS = 'precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float k;' +
+    'void main(){' +
+    ' vec2 uv=gl_FragCoord.xy/r;' +
+    ' vec2 p=vec2(uv.x*r.x/r.y,uv.y)*2.4;' +
+    ' float v=0.;' +
+    ' for(int i=0;i<4;i++){float fi=float(i);' +
+    '  p+=vec2(sin(p.y*1.4+t*.55+fi*1.7),cos(p.x*1.2-t*.45+fi*2.3))*.55;' +
+    '  v+=sin(p.x*1.1+p.y*.9+t*.3);}' +
+    ' float f=.5+.5*sin(v*.9);' +
+    ' vec3 c1=vec3(.07,.22,.78),c2=vec3(.23,.51,.98),c3=vec3(.55,.80,1.);' +
+    ' vec3 col=mix(c1,c2,smoothstep(.15,.75,f));' +
+    ' col=mix(col,c3,pow(f,5.)*.55);' +
+    ' vec2 asp=vec2(r.x/r.y,1.);' +
+    ' float d=distance(uv*asp,m*asp);' +
+    ' col+=vec3(.25,.4,.6)*exp(-d*5.)*(.35+.65*k);' +
+    ' gl_FragColor=vec4(col,1.);}';
+
+  function sh(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  }
+  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'),
+      uM = gl.getUniformLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k');
+
+  var mx = .8, my = .5, tx = .8, ty = .5, kk = 0, hover = false, visible = true, raf = 0, t0 = performance.now();
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function size() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+  }
+  function draw(now) {
+    size();
+    var t = (now - t0) / 1000;
+    if (!hover) { tx = .5 + .4 * Math.sin(t * .4); ty = .5 + .3 * Math.cos(t * .5); }
+    mx += (tx - mx) * .08; my += (ty - my) * .08;
+    var goal = (hover || glow.k) ? 1 : 0; kk += (goal - kk) * .08;
+    gl.uniform2f(uR, cv.width, cv.height);
+    gl.uniform1f(uT, still ? 3 : t);
+    gl.uniform2f(uM, mx, my);
+    gl.uniform1f(uK, kk);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    draw(now);
+    if (!still) raf = requestAnimationFrame(loop);
+  }
+  function start() { if (!raf) raf = requestAnimationFrame(loop); }
+
+  btn.addEventListener('pointerenter', function () { hover = true; });
+  btn.addEventListener('pointerleave', function () { hover = false; });
+  btn.addEventListener('pointermove', function (e) {
+    var r = btn.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width; ty = 1 - (e.clientY - r.top) / r.height;
+  });
+  document.addEventListener('visibilitychange', start);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(btn);
+  }
+  window.addEventListener('resize', function () { draw(performance.now()); });
+
+  wrap.classList.add('gl');
+  draw(performance.now());
+  start();
 })();
 </script>
 </body>
