@@ -14,8 +14,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $err = "Enter a valid 10-digit phone number.";
     } elseif (!filter_var(trim($_POST["email"] ?? ""), FILTER_VALIDATE_EMAIL)) {
         $err = "Enter a valid email address.";
-    } elseif (strlen($pw) < 6) {
-        $err = "Password must be at least 6 characters.";
+    } elseif (strlen($pw) < 8 || !preg_match("/[A-Za-z]/", $pw) || !preg_match("/\d/", $pw)) {
+        $err = "Password must be at least 8 characters and include a letter and a number.";
     } elseif ($pw !== ($_POST["password2"] ?? "")) {
         $err = "Passwords do not match.";
     } elseif (empty($_POST["terms"])) {
