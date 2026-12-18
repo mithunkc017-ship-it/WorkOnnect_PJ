@@ -38,6 +38,47 @@ function time_ago($t)
     return date("d M Y", $ts);
 }
 
+// Translation rules: [regex on the English text, [lang => template]]. {1}, {2} = captured parts.
+// To translate a new kind of notification, add one line here.
+function notif_rules()
+{
+    return [
+        ["^(.+) uploaded a certificate$", [
+            "kn" => "{1} ಒಂದು ಪ್ರಮಾಣಪತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ್ದಾರೆ",
+            "hi" => "{1} ने एक प्रमाणपत्र अपलोड किया",
+        ]],
+        ["^Your certificate was approved: (.+)$", [
+            "kn" => "ನಿಮ್ಮ ಪ್ರಮಾಣಪತ್ರವನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ: {1}",
+            "hi" => "आपका प्रमाणपत्र स्वीकृत हो गया: {1}",
+        ]],
+        ["^Your certificate was rejected: (.+)$", [
+            "kn" => "ನಿಮ್ಮ ಪ್ರಮಾಣಪತ್ರವನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ: {1}",
+            "hi" => "आपका प्रमाणपत्र अस्वीकृत कर दिया गया: {1}",
+        ]],
+        // Time labels from time_ago()
+        ["^Just now$", ["kn" => "ಈಗಷ್ಟೇ", "hi" => "अभी अभी"]],
+        ["^(\\d+) min ago$", ["kn" => "{1} ನಿಮಿಷಗಳ ಹಿಂದೆ", "hi" => "{1} मिनट पहले"]],
+        ["^(\\d+) h ago$", ["kn" => "{1} ಗಂಟೆ ಹಿಂದೆ", "hi" => "{1} घंटे पहले"]],
+        ["^(\\d+) d ago$", ["kn" => "{1} ದಿನಗಳ ಹಿಂದೆ", "hi" => "{1} दिन पहले"]],
+    ];
+}
+
+// Translate one notification text (PHP side, for notifications.php). Falls back to the original.
+function notif_tr($s, $lang)
+{
+    if (!$lang || $lang == "en") {
+        return $s;
+    }
+    foreach (notif_rules() as $r) {
+        if (isset($r[1][$lang]) && preg_match("~" . str_replace("~", "\\~", $r[0]) . "~iu", $s, $m)) {
+            return preg_replace_callback("/\{(\d)\}/", function ($x) use ($m) {
+                return $m[(int) $x[1]] ?? "";
+            }, $r[1][$lang]);
+        }
+    }
+    return $s;
+}
+
 // Bell dropdown, unread badge, toast, 15 s polling. Printed by foot().
 function notif_script()
 {
@@ -51,10 +92,11 @@ function notif_script()
             "tabNew" => t("Unread"),
             "caught" => t("You're all caught up"),
             "close" => t("Close"),
+            "lang" => t("Language"),
         ],
         JSON_UNESCAPED_UNICODE,
     );
-    echo "<script>var NT=" . $T . ";var CS=" . json_encode($_SESSION["csrf"] ?? "") . ";</script>";
+        echo "<script>var NT=" . $T . ";var NR=" . json_encode(notif_rules(), JSON_UNESCAPED_UNICODE) . ";var CS=" . json_encode($_SESSION["csrf"] ?? "") . ";</script>";
     echo <<<'JS'
 <style>
 #np{position:fixed;z-index:100000;right:auto;background:#fff;color:#1f2937;border-radius:20px;
@@ -103,6 +145,17 @@ function notif_script()
 #np .ne{padding:38px 16px;text-align:center;color:#6b7280;font-size:14px}
 #np .ne .material-icons{display:block;font-size:46px;color:#2563eb;opacity:.7;margin-bottom:8px;animation:nbob 2.4s ease-in-out infinite}
 @keyframes nbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* Language switcher */
+#np .nlg{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid #e5e9f5;background:#fff}
+#np .nlg .material-icons{font-size:18px;color:#2563eb}
+#np .nlg button{border:1px solid #dbe4ff;background:#fff;color:#1f2937;border-radius:999px;padding:4px 12px;
+  font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+#np .nlg button:hover{background:#2563eb;color:#fff;transform:translateY(-1px)}
+#np .nlg button.on{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+body.dark #np .nlg{background:#111a30;border-color:#22304f}
+body.dark #np .nlg button{background:#111a30;color:#e5e7eb;border-color:#22304f}
+body.dark #np .nlg button.on{background:#2563eb;color:#fff}
 
 /* Footer: blue button */
 #np .nv{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 14px;padding:11px;font-size:13px;
@@ -160,17 +213,27 @@ if(panel.parentNode!==document.body)document.body.appendChild(panel);
 var last=parseInt(badge.textContent,10)||0;
 var tab="all",data=null;
 
+/* Translation: language is remembered in this browser, English = original text */
+var lang="en";
+try{lang=localStorage.getItem("ntlang")||"en"}catch(e){}
+function tr(s){
+  s=String(s||"");if(lang=="en")return s;
+  for(var k=0;k<NR.length;k++){
+    var m=new RegExp(NR[k][0],"i").exec(s);
+    if(m&&NR[k][1][lang])return NR[k][1][lang].replace(/\{(\d)\}/g,function(_,n){return m[n]||""})}
+  return s}
+
 function row(i,n){
   var a=mk("a","ni"+(i.seen==1?"":" new"));a.href=i.link||"notifications.php";
   a.style.animationDelay=(Math.min(n,8)*0.05)+"s";
   var b=mk("span","nic");b.appendChild(ic(i.icon));a.appendChild(b);
-  var w=mk("span","nbd");w.appendChild(mk("span","ntx",i.text||i.msg||""));w.appendChild(mk("small","ntm",i.ago||""));
+    var w=mk("span","nbd");w.appendChild(mk("span","ntx",tr(i.text||i.msg||"")));w.appendChild(mk("small","ntm",tr(i.ago||"")));
   a.appendChild(w);return a}
 function toast(i){
   try{if(window.Notification&&Notification.permission=="granted"&&document.hidden)new Notification("Workonnect",{body:i.text||i.msg,icon:"icons/icon-192.png"})}catch(e){}
   var t=mk("a","toast");t.href=i.link||"notifications.php";
   var tic=mk("span","tic");tic.appendChild(ic(i.icon));t.appendChild(tic);
-  t.appendChild(mk("span","tx",i.text||i.msg||""));
+  t.appendChild(mk("span","tx",tr(i.text||i.msg||"")));
   var x=mk("button","tx2");x.type="button";x.setAttribute("aria-label",NT.close);x.appendChild(ic("close"));
   function kill(){t.classList.add("out");setTimeout(function(){t.remove()},300)}
   x.onclick=function(e){e.preventDefault();e.stopPropagation();kill()};
@@ -204,6 +267,13 @@ function render(){
     b.onclick=function(e){e.stopPropagation();tab=x[0];render()};
     nt.appendChild(b)});
   panel.appendChild(nt);
+
+    var lg=mk("div","nlg");lg.appendChild(ic("translate"));
+  [["en","English"],["kn","ಕನ್ನಡ"],["hi","हिन्दी"]].forEach(function(x){
+    var b=mk("button",lang==x[0]?"on":"",x[1]);b.type="button";b.title=NT.lang;
+    b.onclick=function(e){e.stopPropagation();lang=x[0];try{localStorage.setItem("ntlang",lang)}catch(er){}render()};
+    lg.appendChild(b)});
+  panel.appendChild(lg);
 
   var l=mk("div","nl2");
   var items=tab=="new"?d.items.filter(function(i){return i.seen!=1}):d.items;
