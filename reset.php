@@ -9,7 +9,7 @@ $r = $s->fetch();
 if (!$r) {
     die('Link invalid or expired. <a href="forgot.php">Try again</a>');
 }
-if ($_SERVER["REQUEST_METHOD"] == "POST" && strlen($_POST["password"]) >= 6) {
+if ($_SERVER["REQUEST_METHOD"] == "POST" && strlen($_POST["password"] ?? "") >= 8 && preg_match("/[A-Za-z]/", $_POST["password"]) && preg_match("/\d/", $_POST["password"])) {
     $pdo->prepare("UPDATE users SET password=? WHERE email=?")->execute([
         password_hash($_POST["password"], PASSWORD_DEFAULT),
         $r["email"],
@@ -26,7 +26,7 @@ auth_open("Reset password", "Choose a new password.");
 <?= pwf(
     "New Password",
     "password",
-    "New password (min 6)",
+    "New password (min 8, letters + numbers)",
     true,
     "new-password",
 ) ?>
