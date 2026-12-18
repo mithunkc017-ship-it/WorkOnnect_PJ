@@ -696,3 +696,99 @@
     stage.addEventListener("pointerleave", function () { tx = 0; ty = 0; kick(); });
   }
 })();
+
+
+/* Footer: reveal, and a back-to-top button that always goes to the very start of the page */
+(function () {
+  "use strict";
+  var ft = document.querySelector("footer");
+  if (!ft) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var line = document.createElement("i");
+  line.className = "wm-fline"; line.setAttribute("aria-hidden", "true");
+  ft.insertBefore(line, ft.firstChild);
+
+  /* mark the footer columns (the siblings of the first heading's column) so they can rise in one by one */
+  var h = ft.querySelector("h2,h3,h4");
+  var col = h && h.parentElement;
+  var grid = col && col !== ft && col.parentElement && col.parentElement !== ft && ft.contains(col.parentElement) ? col.parentElement : null;
+  var cols = grid ? Array.prototype.slice.call(grid.children) : Array.prototype.slice.call(ft.querySelectorAll("h2,h3,h4")).map(function (x) { return x.parentElement === ft ? x : x.parentElement; });
+  cols.forEach(function (c, i) { if (c && c.nodeType === 1) { c.classList.add("wm-fcol"); c.style.setProperty("--i", i); } });
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) { ft.classList.add("wm-fin"); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(ft);
+  } else ft.classList.add("wm-fin");
+
+  /* the round arrow button */
+  var SEL = '[aria-label*="top" i],[title*="top" i],[data-top],[data-totop],.wk-top,.wk-totop,.wk-backtop,.to-top,.back-to-top,#toTop,#totop,#backToTop,a[href="#top"],a[href="#"]';
+  function findTop() {
+    var list = document.querySelectorAll(SEL);
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (ft.contains(el) && el.tagName === "A" && !/top/i.test((el.getAttribute("aria-label") || "") + el.className)) continue;
+      if (el.querySelector("svg") && !(el.textContent || "").trim()) return el;
+    }
+    return null;
+  }
+  var btn = findTop();
+  if (!btn) return;
+  btn.classList.add("wm-top");
+
+  var busy = false;
+  btn.addEventListener("click", function (e) {
+    /* capture first: stop any other handler so the page always goes to the very start (top of the landing page) */
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (busy) return; busy = true;
+    btn.classList.add("wm-going");
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+    if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {} }
+    setTimeout(function () { btn.classList.remove("wm-going"); busy = false; }, 900);
+  }, true);
+
+  var ticking = false;
+  function prog() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    btn.style.setProperty("--p", max > 0 ? Math.min(100, Math.round(scrollY / max * 100)) : 0);
+  }
+  addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(prog); } }, { passive: true });
+  prog();
+})();
+
+
+/* Refer & share button: not always on screen. It slides in for a few seconds, hides, and comes back now and then.
+   It stays while the mouse or keyboard is on it, and hides near the footer. Clicking it still opens the same pop-up. */
+(function () {
+  "use strict";
+  var fab = document.querySelector(".wm-fab");
+  if (!fab) return;
+  var hover = false, timer = 0, inFoot = false;
+  function set(on) {
+    fab.classList.toggle("wm-fab-off", !on);
+    fab.setAttribute("aria-hidden", on ? "false" : "true");
+    fab.tabIndex = on ? 0 : -1;
+  }
+  function loop(waitFirst) {
+    set(false);
+    timer = setTimeout(function show() {
+      if (inFoot || document.querySelector("#wm-refer.is-open,#wm-join.is-open")) { timer = setTimeout(show, 4000); return; }
+      set(true);
+      timer = setTimeout(function hide() {
+        if (hover || fab.contains(document.activeElement)) { timer = setTimeout(hide, 3000); return; }
+        set(false);
+        timer = setTimeout(show, 30000 + Math.random() * 15000);
+      }, 8000);
+    }, waitFirst);
+  }
+  fab.addEventListener("mouseenter", function () { hover = true; });
+  fab.addEventListener("mouseleave", function () { hover = false; });
+  var ft = document.querySelector("footer");
+  if (ft && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) { inFoot = en[0].isIntersecting; if (inFoot) set(false); }, { threshold: 0.05 }).observe(ft);
+  }
+  fab.addEventListener("click", function () { clearTimeout(timer); timer = setTimeout(function () { set(false); loop(45000); }, 1500); });
+  loop(7000);
+})();
