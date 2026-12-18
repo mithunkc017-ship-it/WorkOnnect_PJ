@@ -1012,3 +1012,14 @@ body.wk-page .wm-fab.wm-fab-off{opacity:0;transform:translateY(30px) scale(.8);p
 body.wk-page .wm-ad,body.wk-page .wm-ad1,body.wk-page .wm-ad2,body.wk-page .wm-ad3{--a:#1a5ee6;--s:#eaf1ff;background:#fff!important;color:#0b1b3a}
 body.wk-page .wm-ad b{color:#0b1b3a!important}
 body.wk-page .wm-ad>span:not(.wm-adic){color:#5b6b8c!important}
+
+
+/* ===== dark mode: the cursor works like a torch light ===== */
+.wm-torch{position:fixed;inset:0;z-index:7000;pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:
+    radial-gradient(circle 150px at var(--tx,50%) var(--ty,50%),rgba(255,236,179,.16),rgba(255,236,179,0) 100%),
+    radial-gradient(circle 240px at var(--tx,50%) var(--ty,50%),transparent 0,transparent 35%,rgba(2,6,23,.8) 100%);
+  background-blend-mode:normal;-webkit-mask:none;mask:none}
+.wm-torch.is-on{opacity:1}
+.wm-torch.is-out{opacity:0}
+@media(prefers-reduced-motion:reduce){.wm-torch{transition:none}}

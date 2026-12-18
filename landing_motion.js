@@ -792,3 +792,40 @@
   fab.addEventListener("click", function () { clearTimeout(timer); timer = setTimeout(function () { set(false); loop(45000); }, 1500); });
   loop(7000);
 })();
+
+
+/* Dark mode torch: while dark mode is on, the page is dimmed and the mouse pointer lights up a soft circle like a torch.
+   Only an overlay that ignores clicks is added, so nothing on the page changes or stops working. */
+(function () {
+  "use strict";
+  if (!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var html = document.documentElement, body = document.body;
+  var t = document.createElement("div");
+  t.className = "wm-torch"; t.setAttribute("aria-hidden", "true");
+  body.appendChild(t);
+  var tx = innerWidth / 2, ty = innerHeight / 2, cx = tx, cy = ty, run = false, seen = false;
+  function isDark() {
+    var cls = html.className + " " + body.className;
+    var data = [html.getAttribute("data-theme"), body.getAttribute("data-theme"), html.getAttribute("data-bs-theme")];
+    return /(^|\s)(dark|dark-mode|darkmode|dark-theme)(\s|$)/i.test(cls) || data.indexOf("dark") > -1;
+  }
+  function paint() { t.style.setProperty("--tx", cx.toFixed(1) + "px"); t.style.setProperty("--ty", cy.toFixed(1) + "px"); }
+  function loop() {
+    cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; paint();
+    if (Math.abs(tx - cx) > 0.4 || Math.abs(ty - cy) > 0.4) requestAnimationFrame(loop); else run = false;
+  }
+  function kick() { if (!run) { run = true; requestAnimationFrame(loop); } }
+  function sync() { t.classList.toggle("is-on", isDark() && seen); }
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+    tx = e.clientX; ty = e.clientY;
+    if (!seen) { seen = true; cx = tx; cy = ty; paint(); sync(); }
+    t.classList.remove("is-out"); kick();
+  }, { passive: true });
+  document.addEventListener("mouseleave", function () { t.classList.add("is-out"); });
+  document.addEventListener("mouseenter", function () { t.classList.remove("is-out"); });
+  var mo = new MutationObserver(sync);
+  [html, body].forEach(function (n) { mo.observe(n, { attributes: true, attributeFilter: ["class", "data-theme", "data-bs-theme"] }); });
+  sync();
+})();
