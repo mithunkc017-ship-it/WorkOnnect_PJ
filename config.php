@@ -1,6 +1,39 @@
 <?php
 // Shared setup: database, session, helper functions, page header/footer
+
+// ===== SECURITY HARDENING (added) =====================================
+// 1) never show PHP errors to visitors (they leak file paths / DB details); log them instead
+ini_set("display_errors", "0");
+ini_set("log_errors", "1");
+// 2) safe session cookie: JS cannot read it, not sent on cross-site POSTs, HTTPS-only when on HTTPS
+$wk_https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https");
+ini_set("session.use_strict_mode", "1");
+ini_set("session.use_only_cookies", "1");
+ini_set("session.cookie_httponly", "1");
+session_set_cookie_params(["lifetime" => 0, "path" => "/", "secure" => $wk_https, "httponly" => true, "samesite" => "Lax"]);
+// 3) security headers (clickjacking, MIME sniffing, referrer leaks)
+if (!headers_sent()) {
+    header("X-Frame-Options: SAMEORIGIN");
+    header("X-Content-Type-Options: nosniff");
+    header("Referrer-Policy: strict-origin-when-cross-origin");
+    header("Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(self)");
+    header("Cross-Origin-Opener-Policy: same-origin-allow-popups");
+    header("X-Permitted-Cross-Domain-Policies: none");
+    if ($wk_https) { header("Strict-Transport-Security: max-age=15552000; includeSubDomains"); }
+    header_remove("X-Powered-By");
+}
 session_start();
+// 4) auto-logout after 2 hours without activity (and 12 hours absolute)
+if (!empty($_SESSION["u"])) {
+    $now_ = time();
+    if (($now_ - ($_SESSION["last_seen"] ?? $now_)) > 7200 || ($now_ - ($_SESSION["started"] ?? $now_)) > 43200) {
+        session_unset();
+        session_regenerate_id(true);
+    }
+    $_SESSION["last_seen"] = $now_;
+    $_SESSION["started"] = $_SESSION["started"] ?? $now_;
+}
+// =======================================================================
 // include __DIR__ . "/ai_widget.php";   // ← delete this line
 include_once __DIR__ . "/vendor/autoload.php";
 require_once __DIR__ . "/settings.php";
@@ -17,9 +50,11 @@ $_SESSION["csrf"] = $_SESSION["csrf"] ?? bin2hex(random_bytes(16));
 // CSRF protection: every POST must carry the session token (chat.php is a JSON endpoint, exempt)
 if (
     $_SERVER["REQUEST_METHOD"] == "POST" &&
-    !in_array(basename($_SERVER["SCRIPT_NAME"]), ["chat.php", "ai_chat.php"]) &&
-    !hash_equals($_SESSION["csrf"], $_POST["csrf"] ?? "")
+    !in_array(basename($_SERVER["SCRIPT_NAME"]), ["ai_chat.php"]) &&
+    !hash_equals($_SESSION["csrf"], (string) ($_POST["csrf"] ?? ($_SERVER["HTTP_X_CSRF"] ?? "")))
 ) {
+    http_response_code(403);
+    if (basename($_SERVER["SCRIPT_NAME"]) == "chat.php") { header("Content-Type: application/json"); die(json_encode(["reply" => "Session expired. Please refresh the page."])); }
     die("Invalid request (CSRF check failed). Go back and try again.");
 }
 // Auto-insert the hidden token into every <form method="post">
@@ -31,6 +66,13 @@ if (
 //     );
 // });
 ob_start(function ($b) {
+    // every page (also the ones with their own <head>) gets the viewport tag + mobile.css
+    if (($hp = stripos($b, "</head>")) !== false) {
+        $inj = "";
+        if (stripos($b, "name=\"viewport\"") === false) { $inj .= '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'; }
+        if (stripos($b, "mobile.css") === false) { $inj .= '<link rel="stylesheet" href="mobile.css?v=' . (int) @filemtime(__DIR__ . "/mobile.css") . '">'; }
+        if ($inj !== "") { $b = substr($b, 0, $hp) . $inj . substr($b, $hp); }
+    }
     $b = preg_replace(
         '/(<form[^>]*method="post"[^>]*>)/i',
         '$1<input type="hidden" name="csrf" value="' . $_SESSION["csrf"] . '">',
@@ -59,11 +101,8 @@ try {
     } // first visit of a session: create indexes + default categories (safe to repeat)
 } catch (Exception $x) {
     http_response_code(500);
-    die(
-        "<h3>Cannot connect to MongoDB</h3><p>" .
-            htmlspecialchars($x->getMessage()) .
-            "</p><p>Start the MongoDB service, check MONGO_URI in settings.php and that the PHP mongodb extension is enabled (see README.txt).</p>"
-    );
+    error_log("Workonnect MongoDB connection failed: " . $x->getMessage());
+    die("<h3>Service temporarily unavailable</h3><p>Please try again in a few minutes.</p>");
 }
 // Refresh the logged-in user from the database on every request (role/verified changes apply immediately)
 if (!empty($_SESSION["u"])) {
@@ -97,7 +136,7 @@ try {
 } // admin-managed list
 function e($s)
 {
-    return htmlspecialchars($s ?? "");
+    return htmlspecialchars((string) ($s ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 }
 function t($s)
 {
@@ -773,7 +812,7 @@ function head($t)
     $isHome = basename($_SERVER["SCRIPT_NAME"]) == "index.php";
     echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' .
         e($t) .
-        ' - Workonnect</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600&family=Gaegu:wght@700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"><link rel="stylesheet" href="style.css?v=' . (int) @filemtime(__DIR__ . "/style.css") . '"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a6b7c"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"></head><body><nav><a class="logo" href="index.php">Work<span>onnect</span></a><button class="nvb" type="button" aria-label="Menu" onclick="this.parentNode.classList.toggle(`open`)"><span class="material-icons mi">menu</span></button><div>';
+        ' - Workonnect</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600&family=Gaegu:wght@700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"><link rel="stylesheet" href="style.css?v=' . (int) @filemtime(__DIR__ . "/style.css") . '"><link rel="stylesheet" href="mobile.css?v=' . (int) @filemtime(__DIR__ . "/mobile.css") . '"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a6b7c"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"></head><body><nav><a class="logo" href="index.php">Work<span>onnect</span></a><button class="nvb" type="button" aria-label="Menu" onclick="this.parentNode.classList.toggle(`open`)"><span class="material-icons mi">menu</span></button><div>';
     if ($u) {
         global $pdo;
         $n = $pdo->prepare(
@@ -846,7 +885,7 @@ function foot()
     echo '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");var DP;addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;var i=document.getElementById("inst");i.hidden=false;i.onclick=function(){DP.prompt();return false}});';
     if (!$isHome) {
         if (!$isAuth) {
-        echo 'ci.onkeydown=async e=>{if(e.key!="Enter"||!ci.value.trim())return;let t=ci.value;ci.value="";add(t,"me");let r=await fetch("chat.php",{method:"POST",body:JSON.stringify({msg:t})});add((await r.json()).reply)};function add(t,c){let p=document.createElement("p");p.className=c||"";p.textContent=t;cm.appendChild(p);cm.scrollTop=1e9}';
+        echo 'ci.onkeydown=async e=>{if(e.key!="Enter"||!ci.value.trim())return;let t=ci.value;ci.value="";add(t,"me");let r=await fetch("chat.php",{method:"POST",headers:{"X-CSRF":' . json_encode($_SESSION["csrf"]) . '},body:JSON.stringify({msg:t})});add((await r.json()).reply)};function add(t,c){let p=document.createElement("p");p.className=c||"";p.textContent=t;cm.appendChild(p);cm.scrollTop=1e9}';
         }
         echo "if(localStorage.d)document.body.classList.add('dark');";
     }
