@@ -1,4 +1,43 @@
-# Keep the simulated email log private
-<Files "mail_log.txt">
-Require all denied
-</Files>
+# ============================================================
+#  Workonnect - server protection (Apache)
+# ============================================================
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# --- Block secrets, backups, logs, SQL, docs and setup/diagnostic scripts ---
+<FilesMatch "(^\.(env|git|gitignore|htaccess|ht).*|\.(sql|log|bak|backup|swp|orig|lock|md|txt|sh|ini|dist|old)$|^composer\.(json|lock)$|^(php_check|mongo_setup|mongo_make_admin|mongo_migrate_from_mysql|mongo_schema_backup|login_backup|ai_unknown|ai_unanswered\.log|settings)\.php$|\.php\.(backup|bak|old)$|^(ex|ntent .ex)\.htaccess$|\.htaccess\.backup$)">
+    Require all denied
+</FilesMatch>
+# offline.html / robots.txt are public text-like files -> allow again
+<FilesMatch "^(robots\.txt|offline\.html)$">
+    Require all granted
+</FilesMatch>
+
+# Never serve version-control or dependency folders
+RedirectMatch 404 /\.git
+RedirectMatch 404 ^/(.*/)?vendor/
+
+# --- Security headers ---
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(self)"
+    Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+    Header always unset X-Powered-By
+</IfModule>
+
+# --- PHP hardening (works when PHP runs as an Apache module) ---
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag expose_php Off
+    php_flag session.cookie_httponly On
+    php_flag session.use_strict_mode On
+    php_value session.cookie_samesite Lax
+</IfModule>
+
+# --- Force HTTPS in production (uncomment on a real domain with SSL) ---
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
