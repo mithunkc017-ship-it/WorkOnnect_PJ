@@ -187,28 +187,51 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 #wai .wai-vp:not([data-s=listen]) .wai-wave{display:none}
 @keyframes waiWave{0%,100%{height:5px}50%{height:18px}}
 
-#wai .wai-in{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 14px;border-radius:999px;background:#f4f7fc;border:1.5px solid #cfdcf3;transition:border-color .2s,box-shadow .2s,background .2s}
-#wai .wai-in:focus-within{background:#fff;border-color:var(--b);box-shadow:0 0 0 3px rgba(10,99,214,.12)}
-#wai .wai-in textarea{flex:1;min-width:0;border:0;outline:0!important;background:none;resize:none;font:inherit;font-size:.93rem;line-height:1.4;max-height:96px;min-height:36px;padding:8px 4px;color:var(--ink)}
+#wai .wai-foot{position:relative;padding:4px 10px 0;background:transparent;border:0}
+#wai .wai-in{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 8px;border-radius:999px;background:#fff;border:2px solid #2d8cff;
+  box-shadow:0 0 0 4px rgba(45,140,255,.12),0 8px 20px rgba(20,80,190,.16);transition:box-shadow .2s}
+#wai .wai-in:focus-within{box-shadow:0 0 0 5px rgba(45,140,255,.2),0 8px 20px rgba(20,80,190,.2)}
+#wai .wai-in textarea{flex:1;min-width:0;border:0;border-left:1px solid #d6e2f5;outline:0!important;background:none;resize:none;font:inherit;font-size:.95rem;line-height:1.4;max-height:96px;min-height:38px;padding:9px 6px 9px 12px;color:var(--ink)}
 #wai .wai-in textarea::placeholder{color:#8a9ab8}
-#wai .wai-in button{flex:none;width:36px;height:36px;border-radius:50%;display:grid!important;place-items:center;padding:0!important;line-height:0;transition:transform .15s,box-shadow .2s,background .2s}
+#wai .wai-in button{flex:none;-webkit-appearance:none;appearance:none;border:0!important;outline:0!important;border-radius:50%;display:grid!important;place-items:center;padding:0!important;line-height:0;transition:transform .15s,background .2s}
+#wai .wai-in button:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--b2)}
 #wai .wai-in button svg{display:block;margin:0}
-#wai .wai-in .mic{background:#fff;color:var(--b);border:1px solid #cddcf3}
-#wai .wai-in .mic svg{width:19px;height:19px}
+#wai .wai-in .mic{order:-1;width:40px;height:40px;background:transparent;color:#0a63d6}
+#wai .wai-in .mic svg{width:22px;height:22px}
 #wai .wai-in .mic:hover{background:#eef4fd}
-#wai .wai-in .mic.rec{background:linear-gradient(135deg,#ff5a52,#d12f2a);color:#fff;border-color:transparent;box-shadow:0 0 0 0 rgba(209,47,42,.5);animation:waiRec 1.4s infinite}
+#wai .wai-in .mic::before,#wai .wai-in .mic::after,#wai .wai-in .send::before,#wai .wai-in .send::after{content:none!important}
+#wai .wai-in .mic.rec{background:#e5342d;color:#fff}
 @keyframes waiRec{70%{box-shadow:0 0 0 10px rgba(209,47,42,0)}100%{box-shadow:0 0 0 0 rgba(209,47,42,0)}}
-#wai .wai-in .send{background:linear-gradient(135deg,#2a9bff,#0a63d6);color:#fff;box-shadow:0 3px 9px rgba(10,99,214,.35)}
-#wai .wai-in .send svg{width:17px;height:17px}
-#wai .wai-in .send:hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(10,99,214,.45)}
-#wai .wai-in .send:active{transform:scale(.93)}
-#wai .wai-in .send:disabled{background:#c9d5e8;box-shadow:none;transform:none;cursor:not-allowed}
-#wai .wai-in .send.stop{background:linear-gradient(135deg,#14213d,#0b3a8c)}
+#wai .wai-in .send{width:50px;height:50px;margin-left:4px;color:#fff;background:linear-gradient(135deg,#46b0ff 0%,#0a63d6 55%,#0847b0 100%);animation:waiGlow 2.6s ease-in-out infinite}
+#wai .wai-in .send svg{width:22px;height:22px;margin:0 1px 0 -1px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#wai .wai-in .send:hover{transform:translateY(-2px) scale(1.06);animation-play-state:paused;box-shadow:0 12px 26px rgba(10,99,214,.6)!important}
+#wai .wai-in .send:hover svg{transform:translate(2px,-2px) rotate(8deg)}
+#wai .wai-in .send:active{transform:scale(.94)}
+#wai .wai-in .send:disabled{animation:none;background:#c9d5e8;box-shadow:none;transform:none;cursor:not-allowed}
+#wai .wai-in .send.stop{background:linear-gradient(135deg,#2a3f6b,#14213d);animation:none}
+#wai .wai-in .send.fly svg{animation:waiFly .55s ease}
+@keyframes waiGlow{0%,100%{transform:scale(1);box-shadow:0 6px 14px rgba(10,99,214,.38),0 0 0 0 rgba(42,155,255,.35)}50%{transform:scale(1.045);box-shadow:0 10px 22px rgba(10,99,214,.55),0 0 0 7px rgba(42,155,255,0)}}
+@keyframes waiFly{0%{transform:none;opacity:1}45%{transform:translate(18px,-18px) scale(.7);opacity:0}46%{transform:translate(-18px,18px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#wai .wai-in .send,#wai .wai-in .send.fly svg{animation:none}}
 
-#wai .wai-hint{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 0;padding:3px 6px;color:var(--b);font-weight:600;font-size:.74rem;line-height:1.3;text-align:center}
-#wai .wai-hint:hover{text-decoration:underline}
-#wai .wai-sm{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 0;padding:0 4px;color:var(--mute);font-size:.68rem;font-weight:500;line-height:1.35;text-align:left}
-#wai .wai-sm::before{content:"";flex:none;width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a8c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+
+#wai .wai-hint{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:7px 0 0;padding:0;color:#0a55c8;font-weight:600;font-size:.72rem;line-height:1.3}
+#wai .wai-hint::before,#wai .wai-hint::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8dbcf5)}
+#wai .wai-hint::after{background:linear-gradient(270deg,transparent,#8dbcf5)}
+#wai .wai-hint svg{width:16px;height:16px;stroke-width:2.2}
+#wai .wai-hint span{white-space:nowrap}
+#wai .wai-hint b{font-weight:600}
+#wai .wai-hint:hover span{text-decoration:underline}
+#wai .wai-sm{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px -10px 0;padding:8px 14px;
+  background:#e4eeff;color:#1b3a6e;font-size:.68rem;font-weight:500;line-height:1.35;text-align:center}
+#wai .wai-sm::before{content:"";flex:none;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a8c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M8.5 12l2.5 2.5 4.5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+/* hard reset so site-wide input/button styles can't add boxes, borders or shadows */
+#wai .wai-in textarea,#wai .wai-in textarea:focus,#wai .wai-in textarea:hover,#wai .wai-in textarea:active{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;border-left:1px solid #d6e2f5!important;border-radius:0!important;box-shadow:none!important;outline:0!important;margin:0!important;width:auto;height:auto}
+#wai .wai-in .mic,#wai .wai-in .mic:focus,#wai .wai-in .mic:active{background:transparent!important;box-shadow:none!important;border:0!important}
+#wai .wai-in .mic:hover{background:#eef4fd!important}
+#wai .wai-in .mic.rec{background:#e5342d!important;color:#fff!important}
+#wai .wai-in .send,#wai .wai-in .send:focus,#wai .wai-in .send:active{border:0!important}
+#wai .wai-hint,#wai .wai-hint:hover,#wai .wai-hint:focus,#wai .wai-hint:active{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;-webkit-appearance:none;appearance:none}
 #wai .wai-toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-10px);max-width:86%;padding:9px 16px;border-radius:10px;background:#14213d;color:#fff;font-size:.8rem;font-weight:600;text-align:center;opacity:0;pointer-events:none;z-index:5}
 #wai .wai-toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -281,7 +304,7 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
       <button class="mic" id="waiMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="send" id="waiSend"></button>
     </div>
-    <button type="button" id="waiHint" class="wai-hint">🎙️ Tap the mic and speak in Kannada, Hindi or English ›</button>
+    <button type="button" id="waiHint" class="wai-hint"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Tap the mic and speak in Kannada, Hindi or English ›</span></button>
     <div class="wai-sm" id="waiFoot"></div>
   </div>
   <div class="wai-toast" id="waiToast" role="status"></div>
@@ -469,7 +492,7 @@ function say(t,force){if(!(speak||force))return;stopSpeak();var text=prep(t);if(
   if(idx==0)x.onstart=function(){if(tok==spkToken)setSpeaking(true)};
   if(idx==parts.length-1)x.onend=x.onerror=function(){if(tok==spkToken)setSpeaking(false)};
   speechSynthesis.speak(x)})}
-var ICO_SEND='<svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z" fill="currentColor"/></svg>',
+var ICO_SEND='<svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     ICO_STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>';
 
 function sendUI(){var st=speaking||revealing;send.classList.toggle("stop",st);send.innerHTML=st?ICO_STOP:ICO_SEND;send.disabled=busy&&!st;send.title=send.ariaLabel=st?u("stop"):u("send")}
@@ -485,34 +508,39 @@ function ask(t,label){t=(t||"").trim();if(!t||busy)return;if(!hist.length)box.in
   reveal(r.reply,function(){(r.cards||[]).forEach(function(c){box.appendChild(wrap(card(c)))});chips(r.chips);down()});hist.push({r:"a",t:r.reply,ts:clock()});save();
   var extra="";if((r.cards||[]).some(function(c){return c.type=="clock"})){var n=new Date();try{extra=" "+n.toLocaleTimeString(LC[lang],{hour:"numeric",minute:"2-digit",hour12:true})+". "+n.toLocaleDateString(LC[lang],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}}
   say(r.reply+extra,spoken)})}
-send.onclick=function(){if(speaking||revealing){stopAll();return}ask(tx.value)};tx.onkeydown=function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!speaking&&!revealing)ask(tx.value)}};
+send.onclick=function(){if(speaking||revealing){stopAll();return}if(tx.value.trim()&&!busy){send.classList.add("fly");setTimeout(function(){send.classList.remove("fly")},600)}ask(tx.value)};tx.onkeydown=function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!speaking&&!revealing)ask(tx.value)}};
 function grow(){tx.style.height="auto";tx.style.height=Math.min(tx.scrollHeight,96)+"px"}tx.oninput=function(){clearTimeout(autoT);viaVoice=false;grow()};
 $("waiNew").onclick=function(){stopAll();hist=[];save();post({action:"reset"});welcome()};
 
-/* ---------- voice input ---------- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recGot=false,autoT=null;
-function startRec(){stopSpeak();clearTimeout(autoT);recGot=false;try{rec.lang=LC[lang];rec.start()}catch(e){}}
-function cancelRec(){clearTimeout(autoT);if(rec){try{rec.abort()}catch(e){}}mic.classList.remove("rec");tx.placeholder=u("ph");vp(null)}
-if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{
- rec=new SR();rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;rec.lang=LC[lang];
- rec.onstart=function(){mic.classList.add("rec");tx.placeholder=u("lis");vp("listen",vx("listening"))};
-  /* no auto-send: user can edit first */
-  rec.onresult=function(e){var s="",last=e.results[e.results.length-1];
- for(var i=0;i<e.results.length;i++){var r=e.results[i],best=r[0];
-  for(var j=1;j<r.length;j++)if(r[j].confidence>best.confidence)best=r[j];s+=best.transcript}
- s=s.replace(/\s+/g," ").trim();recGot=true;tx.value=s;grow();
- if(last.isFinal){viaVoice=true;vp("review",vx("review"));clearTimeout(autoT);
-  autoT=setTimeout(function(){if(tx.value.trim()&&!busy)ask(tx.value)},1800)}};
- rec.onend=function(){mic.classList.remove("rec");tx.placeholder=u("ph");if(vpEl.dataset.s=="listen")vp(recGot?"review":null,recGot?vx("review"):"")};
- rec.onerror=function(e){mic.classList.remove("rec");tx.placeholder=u("ph");vp(null);
+/* ---------- voice input (continuous, waits for pauses, English / Kannada / Hindi) ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recGot=false,recErr=false,autoT=null,silT=null,maxT=null;
+function recTimers(){clearTimeout(silT);clearTimeout(maxT)}
+function recStopSoon(ms){clearTimeout(silT);silT=setTimeout(function(){try{rec.stop()}catch(e){}},ms)}
+function recDetach(){if(rec){rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{rec.abort()}catch(e){}}}
+function cancelRec(){clearTimeout(autoT);recTimers();recDetach();mic.classList.remove("rec");tx.placeholder=u("ph");vp(null)}
+function startRec(){
+ stopSpeak();clearTimeout(autoT);recTimers();recDetach();recGot=false;recErr=false;tx.value="";grow();
+ var r=rec=new SR();r.lang=LC[lang];r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
+ r.onstart=function(){mic.classList.add("rec");tx.placeholder=u("lis");vp("listen",vx("listening"));recStopSoon(9000);maxT=setTimeout(function(){try{r.stop()}catch(e){}},30000)};
+ r.onresult=function(e){var s="";
+  for(var i=0;i<e.results.length;i++){var x=e.results[i],best=x[0];
+   if(x.isFinal)for(var j=1;j<x.length;j++)if(x[j].confidence>best.confidence)best=x[j];s+=best.transcript+" "}
+  s=s.replace(/\s+/g," ").trim();if(!s)return;recGot=true;tx.value=s;grow();recStopSoon(1700)};
+ r.onend=function(){recTimers();mic.classList.remove("rec");tx.placeholder=u("ph");var t=tx.value.trim();
+  if(recGot&&t){viaVoice=true;vp("review",vx("review"));clearTimeout(autoT);autoT=setTimeout(function(){vp(null);if(tx.value.trim()&&!busy)ask(tx.value)},1500)}
+  else{vp(null);if(!recErr)toast(u("nospeech"))}};
+ r.onerror=function(e){recErr=true;recTimers();mic.classList.remove("rec");tx.placeholder=u("ph");vp(null);
   if(e.error=="not-allowed"||e.error=="service-not-allowed")toast(u("micoff"));
   else if(e.error=="audio-capture")toast(vx("nomicdev"));
   else if(e.error=="language-not-supported")toast(vx("nolang"));
   else if(e.error=="no-speech")toast(u("nospeech"));
-  else if(e.error=="network")toast(u("micnet"))};
- mic.onclick=function(){if(mic.classList.contains("rec")){rec.stop();return}startRec()};
-$("waiVpRetry").onclick=function(){clearTimeout(autoT);tx.value="";grow();startRec()};
-$("waiVpCancel").onclick=function(){clearTimeout(autoT);tx.value="";grow();cancelRec()};
+  else if(e.error=="network")toast(u("micnet"));
+  else if(e.error=="aborted"){}else toast(u("nospeech"))};
+ try{r.start()}catch(err){recErr=true;vp(null)}}
+if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{
+ mic.onclick=function(){if(mic.classList.contains("rec")){try{rec.stop()}catch(e){}return}startRec()};
+ $("waiVpRetry").onclick=function(){clearTimeout(autoT);startRec()};
+ $("waiVpCancel").onclick=function(){clearTimeout(autoT);tx.value="";grow();cancelRec()};
  /* never keep the mic open in the background */
  document.addEventListener("visibilitychange",function(){if(document.hidden)cancelRec()});
  window.addEventListener("pagehide",cancelRec)}
