@@ -232,6 +232,87 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 #wai .wai-in .mic.rec{background:#e5342d!important;color:#fff!important}
 #wai .wai-in .send,#wai .wai-in .send:focus,#wai .wai-in .send:active{border:0!important}
 #wai .wai-hint,#wai .wai-hint:hover,#wai .wai-hint:focus,#wai .wai-hint:active{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;-webkit-appearance:none;appearance:none}
+
+/* ===== extra features: badge, menu, panels, feedback, compare, dark mode, large text ===== */
+#wai .wai-badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e5342d;color:#fff;font-size:.7rem;font-weight:700;display:grid;place-items:center;border:2px solid #fff;line-height:1}
+#wai .wai-menu{position:absolute;top:58px;right:10px;z-index:8;min-width:220px;padding:6px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,31,61,.28)}
+#wai .wai-mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;font-size:.86rem;font-weight:600;color:var(--ink);text-align:left}
+#wai .wai-mi:hover{background:#eef4fd}
+#wai .wai-mi svg{width:18px;height:18px;color:var(--b)}
+#wai .wai-pan{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:linear-gradient(180deg,#f2f7ff,#e4efff)}
+#wai .wai-pt{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#0a43b0,#1b78ee)}
+#wai .wai-pt b{font-size:1rem}
+#wai .wai-pb{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#wai .wai-li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(30,90,200,.1)}
+#wai .wai-li .gr{flex:1;min-width:0;text-align:left}
+#wai .wai-li .gr b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wai .wai-li .gr small{color:var(--mute);font-size:.72rem}
+#wai .wai-li .x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:1.1rem;line-height:1}
+#wai .wai-li .x:hover{background:#fdeceb;color:var(--red)}
+#wai .wai-empty{text-align:center;color:var(--mute);padding:30px 10px;font-size:.88rem}
+#wai .wai-set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;background:#fff;font-weight:600;font-size:.88rem}
+#wai .wai-set input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:44px;height:26px;border-radius:99px;background:#c9d5e8;transition:background .2s;flex:none;cursor:pointer}
+#wai .wai-set input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#wai .wai-set input[type=checkbox]:checked{background:#0a63d6}
+#wai .wai-set input[type=checkbox]:checked::after{transform:translateX(18px)}
+#wai .wai-seg{display:flex;gap:2px;padding:2px;border-radius:99px;background:#f1f6ff}
+#wai .wai-seg button{padding:5px 11px;border-radius:99px;font-weight:700;font-size:.76rem;color:#33466b}
+#wai .wai-seg button.on{background:linear-gradient(135deg,#2a9bff,#0a63d6);color:#fff}
+#wai .wai-fine{font-size:.74rem;color:var(--mute);text-align:center;padding:6px 8px;line-height:1.5}
+#wai .wai-ai{margin-top:6px;font-size:.72rem;color:var(--mute)}
+#wai .wai-view{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:#fff6dc;color:#7a5600;font-size:.78rem;font-weight:600}
+#wai .wai-view button{padding:4px 10px;border-radius:99px;background:#fff;color:#7a5600;font-weight:700;font-size:.74rem;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#wai .wai-acts .fb{padding:4px 8px}
+#wai .wai-acts .fb.on{background:linear-gradient(135deg,#2a9bff,#0a63d6)}
+#wai .wai-acts .fb.on svg{color:#fff}
+#wai .wai-acts.ed{margin-top:-2px}
+#wai .wai-acts.ed button{padding:3px 7px;opacity:.6}
+#wai .wai-acts.ed button:hover{opacity:1}
+#wai .wai-acts.ed svg{width:13px;height:13px}
+#wai .wai-fav{margin-left:auto;font-size:1.15rem;line-height:1;color:#e5342d;padding:0 2px}
+#wai .wai-cmp{display:grid;gap:6px 8px;margin-top:10px;font-size:.76rem;align-items:center}
+#wai .wai-cmp .h{font-weight:700;color:var(--n);word-break:break-word}
+#wai .wai-cmp .l{color:var(--mute)}
+#wai.big .wai-b{font-size:1.08rem}
+#wai.big .wai-in textarea{font-size:1.05rem!important}
+#wai.big .wai-chip,#wai.big .wai-acts button,#wai.big .wai-sg button,#wai.big .wai-mi{font-size:.92rem}
+#wai.dark{--ink:#e8eefc;--mute:#9db0d3;--line:#2b3b60;--soft:#1a2745;--n:#9cc7ff}
+#wai.dark .wai-win{background:linear-gradient(180deg,#0e1a33,#0a1226)}
+#wai.dark .wai-bar,#wai.dark .wai-card,#wai.dark .wai-sg button,#wai.dark .a .wai-b,#wai.dark .wai-acts button,#wai.dark .wai-chip,#wai.dark .wai-vp,#wai.dark .wai-btn.g,#wai.dark .wai-btn.r,#wai.dark .wai-menu,#wai.dark .wai-li,#wai.dark .wai-set,#wai.dark .wai-emptyx{background:#15223f;color:var(--ink)}
+#wai.dark .wai-pan{background:linear-gradient(180deg,#0e1a33,#0a1226)}
+#wai.dark .wai-in{background:#15223f}
+#wai.dark .wai-sg button,#wai.dark .wai-btn.g,#wai.dark .wai-vp,#wai.dark .wai-menu{border-color:#2b3b60}
+#wai.dark .wai-in textarea,#wai.dark .wai-in textarea:focus{color:#e8eefc!important}
+#wai.dark .wai-in textarea::placeholder{color:#7f93b8}
+#wai.dark .wai-in .mic:hover,#wai.dark .wai-mi:hover{background:#1d2e52!important}
+#wai.dark .wai-bar .lg,#wai.dark .wai-seg{background:#0f1a33}
+#wai.dark .wai-bar .lg button,#wai.dark .wai-seg button{color:#b9cdf5}
+#wai.dark .wai-bar .lg button.on,#wai.dark .wai-seg button.on{color:#fff}
+#wai.dark .a .wai-b b{color:#8fc0ff}
+#wai.dark .wai-acts button,#wai.dark .wai-chip{color:#cfe0ff}
+#wai.dark .wai-sg button span{background:#1d2e52}
+#wai.dark .wai-sm{background:#13203d;color:#b9cdf5}
+#wai.dark .wai-sm::before{filter:invert(.85)}
+#wai.dark .wai-hint{color:#7db7ff!important}
+#wai.dark .wai-view{background:#3a3010;color:#ffd770}
+#wai.dark .wai-view button{background:#15223f;color:#ffd770}
+#wai.dark .wai-pill{background:#1d2e52}
+
+#wai .wai-fbp{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding:10px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(30,90,200,.12);max-width:100%}
+#wai .wai-fbp .rs{display:flex;flex-wrap:wrap;gap:6px}
+#wai .wai-fbp .rs button{padding:5px 11px;border-radius:99px;background:#eef4fd;color:#1b3a6e;font-weight:600;font-size:.76rem}
+#wai .wai-fbp .rs button.on{background:var(--b);color:#fff}
+#wai .wai-fbp input,#wai .wai-fbx textarea,#wai .wai-sel{width:100%;padding:9px 12px;border-radius:12px;border:1px solid #cddcf3!important;background:#fff!important;font:inherit;font-size:.86rem;color:var(--ink);outline:0}
+#wai .wai-fbx textarea{min-height:90px;resize:vertical}
+#wai .wai-stars{display:flex;gap:4px;justify-content:center;padding:4px 0}
+#wai .wai-stars button{font-size:2rem;line-height:1;color:#c9d5e8;padding:2px}
+#wai .wai-stars button.on{color:#f5a623}
+#wai .wai-vrow{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#fff;font-weight:600;font-size:.88rem}
+#wai .wai-vrow .ln{display:flex;gap:8px}
+#wai .wai-vrow .ln .wai-sel{flex:1;min-width:0}
+#wai.dark .wai-fbp,#wai.dark .wai-vrow{background:#15223f;color:var(--ink)}
+#wai.dark .wai-fbp input,#wai.dark .wai-fbx textarea,#wai.dark .wai-sel{background:#0f1a33!important;border-color:#2b3b60!important;color:#e8eefc}
+#wai.dark .wai-fbp .rs button{background:#1d2e52;color:#cfe0ff}
 #wai .wai-toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-10px);max-width:86%;padding:9px 16px;border-radius:10px;background:#14213d;color:#fff;font-size:.8rem;font-weight:600;text-align:center;opacity:0;pointer-events:none;z-index:5}
 #wai .wai-toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -278,7 +359,7 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
 </style>
 
 <button class="wai-fab" id="waiFab" aria-label="Open WorkOnnect AI"><span class="tip" id="waiTip" role="status"><b id="waiTipT"></b><i id="waiTipX" role="button" aria-label="Close">×</i></span>
-  <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></button>
+  <span class="wai-badge" id="waiBadge" hidden></span><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></button>
 
 <section class="wai-win" role="dialog" aria-label="WorkOnnect AI assistant">
   <header class="wai-head">
@@ -286,11 +367,11 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
     <div class="wai-ht"><b>WorkOnnect AI</b><small id="waiSub"></small></div>
     <button class="wai-ib" id="waiPause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     <button class="wai-ib" id="waiSpk" aria-pressed="false"></button>
-    <button class="wai-ib" id="waiNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="wai-ib" id="waiMenu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg></button>
     <button class="wai-ib" id="waiClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <div class="wai-bar"><span id="waiBarL"></span><div class="lg" role="group"><button data-l="en" class="on">EN</button><button data-l="kn">ಕನ್ನಡ</button><button data-l="hi">हिं</button></div></div>
-  <div class="wai-msgs" id="waiMsgs" aria-live="polite"></div>
+  <div class="wai-msgs" id="waiMsgs" role="log" aria-live="polite"></div>
   <div class="wai-strip" id="waiStrip"></div>
   <div class="wai-foot">
     <div class="wai-vp" id="waiVp" hidden>
@@ -307,6 +388,16 @@ $wfirst = explode(" ", trim((string) $wu["name"]))[0];
     <button type="button" id="waiHint" class="wai-hint"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Tap the mic and speak in Kannada, Hindi or English ›</span></button>
     <div class="wai-sm" id="waiFoot"></div>
   </div>
+  <div class="wai-menu" id="waiMenuP" role="menu" hidden>
+    <button class="wai-mi" id="waiNew" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span></span></button>
+    <button class="wai-mi" id="waiHist" role="menuitem"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg><span></span></button>
+    <button class="wai-mi" id="waiFav" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg><span></span></button>
+    <button class="wai-mi" id="waiLoc" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span></span></button>
+    <button class="wai-mi" id="waiSup" role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z"/></svg><span></span></button>
+    <button class="wai-mi" id="waiFbk" role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span></span></button>
+    <button class="wai-mi" id="waiSet" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span></span></button>
+  </div>
+  <div class="wai-pan" id="waiPan" role="dialog" aria-modal="true" hidden><div class="wai-pt"><button class="wai-ib" id="waiPanBack" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="waiPanT"></b></div><div class="wai-pb" id="waiPanB"></div></div>
   <div class="wai-toast" id="waiToast" role="status"></div>
  
 </section>
@@ -318,18 +409,24 @@ var $=function(i){return document.getElementById(i)},box=$("waiMsgs"),tx=$("waiT
 var lang="en",speak=false,busy=false,hist=[],viaVoice=false,lastChips=[],speaking=false,revealing=false,revTimer=null,finishRev=null;
 try{lang=localStorage.getItem("wai_lang")||"en";if(!/^(en|kn|hi)$/.test(lang))lang="en";speak=localStorage.getItem("wai_spk")=="1"}catch(e){}
 var LC={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
+var SET={dark:false,big:false,sound:true,speed:1,voice:{}},unread=0,viewing=false,lastAsk=null,SUPPORT_URL="";/* SUPPORT_URL: set e.g. "contact.php" to open your support page; empty = ask the assistant */
+try{var _s=JSON.parse(localStorage.getItem("wai_set")||"{}");for(var _k in _s)if(_k in SET)SET[_k]=_s[_k];if(!SET.voice||typeof SET.voice!="object")SET.voice={}}catch(e){}
+function saveSet(){try{localStorage.setItem("wai_set",JSON.stringify(SET))}catch(e){}}
+function applySet(){root.classList.toggle("dark",!!SET.dark);root.classList.toggle("big",!!SET.big)}
+applySet();
+
 
 /* ---------- interface text (English / ಕನ್ನಡ / हिन्दी) ---------- */
 var UI={
 en:{tip:"Hi %s, need help? ✨",sub:"Online",bar:"Language",ph:"Type your message…",hi:"Hi %s 👋",subc:"Find trusted workers, compare prices and book — just ask.",subw:"Manage your jobs, earnings and availability — just ask.",
  foot:"Bookings are made only after you press Confirm. Never share OTPs or card details.",lis:"Listening… please speak",copy:"Copy",copied:"Copied",listen:"Listen",newc:"New conversation",close:"Close",spkon:"Voice replies: on",spkoff:"Voice replies: off",stop:"Stop",
- langset:"Language changed to English",send:"Send",voicefail:"Sorry, I couldn't play the voice. Please check your internet connection.",online:"No voice for this language on your device, so I'm using an online voice.",novoice:"A natural English voice isn't installed on this device, so I'll use the default voice.",micoff:"Please allow microphone access in your browser to use voice.",nospeech:"Sorry, I didn't catch that. Please try again.",micnet:"Voice typing needs an internet connection in this browser. You can still type your message.",neterr:"Sorry, there seems to be a network problem. Please check your connection and try again.",nomic:"Voice input isn't supported in this browser."},
+ langset:"Language changed to English",send:"Send",menu:"Menu",fbk:"Send feedback",vc:"Voice",vauto:"Auto (best available)",vnone:"No voice installed for this language on this device — an online voice is used.",prev:"Preview",vsample:"Hello, how can I help you?",fbrate:"How was your experience?",fbplace:"Tell us more (optional)",fbsend:"Send",fbwhy:"What went wrong?",rs1:"Wrong answer",rs2:"Not clear",rs3:"Too slow",rs4:"Other",fbsent:"Feedback sent. Thank you!",pick:"Please choose a rating first.",hist:"Chat history",fav:"Favourite workers",loc:"Share my location",sup:"Talk to support",set:"Settings",good:"Helpful",bad:"Not helpful",thx:"Thanks for your feedback",retry:"Retry",edit:"Edit message",cmp:"Compare workers",dark:"Dark mode",big:"Large text",snd:"Notification sound",spd:"Voice speed",slow:"Slow",norm:"Normal",fast:"Fast",clr:"Clear chat history",clrq:"Delete all saved chats on this device?",cleared:"Chat history cleared",ai:"AI assistant — answers may not always be correct. Chats stay in this browser only. Never share OTPs or card details.",aishort:"🤖 AI assistant · may make mistakes",nohist:"No past chats yet.",nofav:"No favourites yet. Tap ♡ on a worker.",past:"Past chat",backc:"Back to current chat",locing:"Getting your location…",locshared:"Shared my location",locfail:"Couldn't get your location. Please allow location access.",hint:"Tap the mic and speak in Kannada, Hindi or English ›",findsim:"Find similar",viewp:"View profile",voicefail:"Sorry, I couldn't play the voice. Please check your internet connection.",online:"No voice for this language on your device, so I'm using an online voice.",novoice:"A natural English voice isn't installed on this device, so I'll use the default voice.",micoff:"Please allow microphone access in your browser to use voice.",nospeech:"Sorry, I didn't catch that. Please try again.",micnet:"Voice typing needs an internet connection in this browser. You can still type your message.",neterr:"Sorry, there seems to be a network problem. Please check your connection and try again.",nomic:"Voice input isn't supported in this browser."},
 kn:{tip:"ನಮಸ್ಕಾರ %s, ಸಹಾಯ ಬೇಕೆ? ✨",sub:"ಆನ್‌ಲೈನ್",bar:"ಭಾಷೆ",ph:"ನಿಮ್ಮ ಸಂದೇಶ ಟೈಪ್ ಮಾಡಿ…",hi:"ನಮಸ್ಕಾರ %s 👋",subc:"ವಿಶ್ವಾಸಾರ್ಹ ಕೆಲಸಗಾರರನ್ನು ಹುಡುಕಿ, ಬೆಲೆ ಹೋಲಿಸಿ, ಬುಕ್ ಮಾಡಿ — ಕೇಳಿ ಸಾಕು.",subw:"ನಿಮ್ಮ ಕೆಲಸ, ಗಳಿಕೆ ಮತ್ತು ಲಭ್ಯತೆ ನಿರ್ವಹಿಸಿ — ಕೇಳಿ ಸಾಕು.",
  foot:"Confirm ಒತ್ತಿದ ನಂತರವೇ ಬುಕಿಂಗ್ ಆಗುತ್ತದೆ. OTP ಅಥವಾ ಕಾರ್ಡ್ ವಿವರ ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.",lis:"ಆಲಿಸುತ್ತಿದ್ದೇನೆ… ದಯವಿಟ್ಟು ಮಾತನಾಡಿ",copy:"ನಕಲಿಸಿ",copied:"ನಕಲಿಸಲಾಗಿದೆ",listen:"ಕೇಳಿ",newc:"ಹೊಸ ಸಂಭಾಷಣೆ",close:"ಮುಚ್ಚಿ",spkon:"ಧ್ವನಿ ಉತ್ತರ: ಆನ್",spkoff:"ಧ್ವನಿ ಉತ್ತರ: ಆಫ್",stop:"ನಿಲ್ಲಿಸಿ",
- langset:"ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ",send:"ಕಳುಹಿಸಿ",voicefail:"ಕ್ಷಮಿಸಿ, ಧ್ವನಿ ಪ್ಲೇ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",online:"ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಬಳಸುತ್ತಿದ್ದೇನೆ.",novoice:"ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಡೀಫಾಲ್ಟ್ ಧ್ವನಿ ಬಳಸುತ್ತೇನೆ.",micoff:"ಧ್ವನಿ ಬಳಸಲು ದಯವಿಟ್ಟು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.",nospeech:"ಕ್ಷಮಿಸಿ, ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",micnet:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು. ನೀವು ಟೈಪ್ ಮಾಡಬಹುದು.",neterr:"ಕ್ಷಮಿಸಿ, ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಇರುವಂತಿದೆ. ದಯವಿಟ್ಟು ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",nomic:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಬೆಂಬಲಿತವಿಲ್ಲ."},
+ langset:"ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ",send:"ಕಳುಹಿಸಿ",menu:"ಮೆನು",fbk:"ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ",vc:"ಧ್ವನಿ",vauto:"ಸ್ವಯಂ (ಉತ್ತಮವಾದದ್ದು)",vnone:"ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ — ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಬಳಸಲಾಗುತ್ತದೆ.",prev:"ಕೇಳಿ ನೋಡಿ",vsample:"ನಮಸ್ಕಾರ, ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",fbrate:"ನಿಮ್ಮ ಅನುಭವ ಹೇಗಿತ್ತು?",fbplace:"ಇನ್ನಷ್ಟು ತಿಳಿಸಿ (ಐಚ್ಛಿಕ)",fbsend:"ಕಳುಹಿಸಿ",fbwhy:"ಏನು ತಪ್ಪಾಯಿತು?",rs1:"ತಪ್ಪು ಉತ್ತರ",rs2:"ಸ್ಪಷ್ಟವಿಲ್ಲ",rs3:"ತುಂಬಾ ನಿಧಾನ",rs4:"ಇತರೆ",fbsent:"ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದ!",pick:"ದಯವಿಟ್ಟು ಮೊದಲು ರೇಟಿಂಗ್ ಆಯ್ಕೆಮಾಡಿ.",hist:"ಚಾಟ್ ಇತಿಹಾಸ",fav:"ಮೆಚ್ಚಿನ ಕೆಲಸಗಾರರು",loc:"ನನ್ನ ಸ್ಥಳ ಹಂಚಿ",sup:"ಸಹಾಯ ತಂಡದೊಂದಿಗೆ ಮಾತನಾಡಿ",set:"ಸೆಟ್ಟಿಂಗ್‌ಗಳು",good:"ಸಹಾಯಕ",bad:"ಸಹಾಯಕವಲ್ಲ",thx:"ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆಗೆ ಧನ್ಯವಾದ",retry:"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",edit:"ಸಂದೇಶ ತಿದ್ದಿ",cmp:"ಕೆಲಸಗಾರರನ್ನು ಹೋಲಿಸಿ",dark:"ಡಾರ್ಕ್ ಮೋಡ್",big:"ದೊಡ್ಡ ಅಕ್ಷರ",snd:"ಅಧಿಸೂಚನೆ ಧ್ವನಿ",spd:"ಧ್ವನಿ ವೇಗ",slow:"ನಿಧಾನ",norm:"ಸಾಮಾನ್ಯ",fast:"ವೇಗ",clr:"ಚಾಟ್ ಇತಿಹಾಸ ಅಳಿಸಿ",clrq:"ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿದ ಎಲ್ಲಾ ಚಾಟ್‌ಗಳನ್ನು ಅಳಿಸಬೇಕೆ?",cleared:"ಚಾಟ್ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಿದೆ",ai:"AI ಸಹಾಯಕ — ಉತ್ತರಗಳು ಯಾವಾಗಲೂ ಸರಿಯಾಗಿರಬೇಕೆಂದಿಲ್ಲ. ಚಾಟ್‌ಗಳು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. OTP ಅಥವಾ ಕಾರ್ಡ್ ವಿವರ ಹಂಚಬೇಡಿ.",aishort:"🤖 AI ಸಹಾಯಕ · ತಪ್ಪುಗಳಾಗಬಹುದು",nohist:"ಇನ್ನೂ ಹಿಂದಿನ ಚಾಟ್‌ಗಳಿಲ್ಲ.",nofav:"ಇನ್ನೂ ಮೆಚ್ಚಿನವರಿಲ್ಲ. ಕೆಲಸಗಾರರ ಮೇಲೆ ♡ ಒತ್ತಿ.",past:"ಹಿಂದಿನ ಚಾಟ್",backc:"ಪ್ರಸ್ತುತ ಚಾಟ್‌ಗೆ ಮರಳಿ",locing:"ನಿಮ್ಮ ಸ್ಥಳ ಪಡೆಯಲಾಗುತ್ತಿದೆ…",locshared:"ನನ್ನ ಸ್ಥಳ ಹಂಚಲಾಗಿದೆ",locfail:"ಸ್ಥಳ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಥಳದ ಅನುಮತಿ ನೀಡಿ.",hint:"ಮೈಕ್ ಒತ್ತಿ ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ ›",findsim:"ಇದೇ ರೀತಿಯವರನ್ನು ಹುಡುಕಿ",viewp:"ಪ್ರೊಫೈಲ್ ನೋಡಿ",voicefail:"ಕ್ಷಮಿಸಿ, ಧ್ವನಿ ಪ್ಲೇ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",online:"ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಬಳಸುತ್ತಿದ್ದೇನೆ.",novoice:"ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಡೀಫಾಲ್ಟ್ ಧ್ವನಿ ಬಳಸುತ್ತೇನೆ.",micoff:"ಧ್ವನಿ ಬಳಸಲು ದಯವಿಟ್ಟು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.",nospeech:"ಕ್ಷಮಿಸಿ, ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",micnet:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು. ನೀವು ಟೈಪ್ ಮಾಡಬಹುದು.",neterr:"ಕ್ಷಮಿಸಿ, ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಇರುವಂತಿದೆ. ದಯವಿಟ್ಟು ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",nomic:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಬೆಂಬಲಿತವಿಲ್ಲ."},
 hi:{tip:"नमस्ते %s, मदद चाहिए? ✨",sub:"ऑनलाइन",bar:"भाषा",ph:"अपना संदेश लिखें…",hi:"नमस्ते %s 👋",subc:"भरोसेमंद वर्कर खोजें, कीमतें तुलना करें और बुक करें — बस पूछिए।",subw:"अपने जॉब, कमाई और उपलब्धता संभालें — बस पूछिए।",
  foot:"बुकिंग Confirm दबाने के बाद ही होती है। OTP या कार्ड की जानकारी किसी को न बताएँ।",lis:"सुन रहा हूँ… कृपया बोलिए",copy:"कॉपी",copied:"कॉपी हो गया",listen:"सुनें",newc:"नई बातचीत",close:"बंद करें",spkon:"आवाज़ में जवाब: चालू",spkoff:"आवाज़ में जवाब: बंद",stop:"रोकें",
- langset:"भाषा हिन्दी में बदल दी गई है",send:"भेजें",voicefail:"क्षमा करें, आवाज़ नहीं चल सकी। कृपया इंटरनेट जाँचें।",online:"इस डिवाइस पर इस भाषा की आवाज़ नहीं है, इसलिए ऑनलाइन आवाज़ इस्तेमाल कर रहा हूँ।",novoice:"इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है, इसलिए डिफ़ॉल्ट आवाज़ इस्तेमाल करूँगा।",micoff:"आवाज़ का उपयोग करने के लिए कृपया ब्राउज़र में माइक्रोफ़ोन की अनुमति दें।",nospeech:"क्षमा करें, मैं सुन नहीं पाया। कृपया फिर कोशिश करें।",micnet:"इस ब्राउज़र में वॉइस टाइपिंग के लिए इंटरनेट चाहिए। आप टाइप कर सकते हैं।",neterr:"क्षमा करें, नेटवर्क में समस्या लग रही है। कृपया कनेक्शन जाँचें और फिर कोशिश करें।",nomic:"इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है।"}};
+ langset:"भाषा हिन्दी में बदल दी गई है",send:"भेजें",menu:"मेन्यू",fbk:"फ़ीडबैक भेजें",vc:"आवाज़",vauto:"ऑटो (सबसे अच्छी)",vnone:"इस डिवाइस पर इस भाषा की आवाज़ नहीं है — ऑनलाइन आवाज़ इस्तेमाल होगी।",prev:"सुनकर देखें",vsample:"नमस्ते, मैं आपकी कैसे मदद कर सकता हूँ?",fbrate:"आपका अनुभव कैसा रहा?",fbplace:"और बताइए (वैकल्पिक)",fbsend:"भेजें",fbwhy:"क्या गलत हुआ?",rs1:"गलत जवाब",rs2:"साफ़ नहीं",rs3:"बहुत धीमा",rs4:"अन्य",fbsent:"फ़ीडबैक भेज दिया गया। धन्यवाद!",pick:"कृपया पहले रेटिंग चुनें।",hist:"चैट इतिहास",fav:"पसंदीदा वर्कर",loc:"मेरी लोकेशन भेजें",sup:"सपोर्ट से बात करें",set:"सेटिंग्स",good:"काम का",bad:"काम का नहीं",thx:"आपकी प्रतिक्रिया के लिए धन्यवाद",retry:"फिर कोशिश करें",edit:"संदेश बदलें",cmp:"वर्कर की तुलना करें",dark:"डार्क मोड",big:"बड़े अक्षर",snd:"नोटिफ़िकेशन आवाज़",spd:"आवाज़ की गति",slow:"धीमी",norm:"सामान्य",fast:"तेज़",clr:"चैट इतिहास मिटाएँ",clrq:"इस डिवाइस पर सहेजी सभी चैट मिटाएँ?",cleared:"चैट इतिहास मिटा दिया",ai:"AI सहायक — जवाब हमेशा सही हों, ज़रूरी नहीं। चैट सिर्फ़ इसी ब्राउज़र में रहती हैं। OTP या कार्ड की जानकारी साझा न करें।",aishort:"🤖 AI सहायक · गलतियाँ हो सकती हैं",nohist:"अभी कोई पुरानी चैट नहीं।",nofav:"अभी कोई पसंदीदा नहीं। वर्कर पर ♡ दबाएँ।",past:"पुरानी चैट",backc:"मौजूदा चैट पर लौटें",locing:"आपकी लोकेशन ली जा रही है…",locshared:"मेरी लोकेशन भेजी",locfail:"लोकेशन नहीं मिली। कृपया लोकेशन की अनुमति दें।",hint:"माइक दबाएँ और कन्नड़, हिन्दी या अंग्रेज़ी में बोलें ›",findsim:"मिलते-जुलते खोजें",viewp:"प्रोफ़ाइल देखें",voicefail:"क्षमा करें, आवाज़ नहीं चल सकी। कृपया इंटरनेट जाँचें।",online:"इस डिवाइस पर इस भाषा की आवाज़ नहीं है, इसलिए ऑनलाइन आवाज़ इस्तेमाल कर रहा हूँ।",novoice:"इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है, इसलिए डिफ़ॉल्ट आवाज़ इस्तेमाल करूँगा।",micoff:"आवाज़ का उपयोग करने के लिए कृपया ब्राउज़र में माइक्रोफ़ोन की अनुमति दें।",nospeech:"क्षमा करें, मैं सुन नहीं पाया। कृपया फिर कोशिश करें।",micnet:"इस ब्राउज़र में वॉइस टाइपिंग के लिए इंटरनेट चाहिए। आप टाइप कर सकते हैं।",neterr:"क्षमा करें, नेटवर्क में समस्या लग रही है। कृपया कनेक्शन जाँचें और फिर कोशिश करें।",nomic:"इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है।"}};
 function u(k,a){var s=(UI[lang]&&UI[lang][k])||UI.en[k]||k;return a!=null?s.replace("%s",a):s}
 
 var VX={
@@ -384,28 +481,36 @@ function down(){box.scrollTop=box.scrollHeight}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(hist.slice(-30)))}catch(e){}}
 function clock(){var n=new Date(),p=function(x){return(x<10?"0":"")+x};return p(n.getHours())+":"+p(n.getMinutes())}
 var tt;function toast(m){var t=$("waiToast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3600)}
-function openChat(o){root.classList.toggle("open",o);if(!o){if(typeof cancelRec=="function")cancelRec();stopSpeak()}if(o){$("waiTip").classList.remove("show");setTimeout(function(){tx.focus()},300);down()}}
+function openChat(o){root.classList.toggle("open",o);if(!o){if(typeof cancelRec=="function")cancelRec();stopSpeak()}if(o){unread=0;setBadge();$("waiTip").classList.remove("show");setTimeout(function(){tx.focus()},300);down()}}
 $("waiFab").onclick=function(){openChat(!root.classList.contains("open"))};$("waiClose").onclick=function(){openChat(false)};
-document.addEventListener("keydown",function(e){if(e.key=="Escape"&&root.classList.contains("open"))openChat(false)});
+document.addEventListener("keydown",function(e){if(e.key!="Escape"||!root.classList.contains("open"))return;if(!$("waiPan").hidden){closePan();return}if(!$("waiMenuP").hidden){closeMenu();return}openChat(false)});
 
 /* ---------- quick replies ---------- */
 function chips(list){lastChips=list||[];strip.querySelectorAll(".wai-chip").forEach(function(x){x.remove()});
  lastChips.forEach(function(v){var l=chipLabel(v),b=h("button","wai-chip",l);b.onclick=function(){ask(v,l)};strip.appendChild(b)});strip.scrollLeft=0;strip.classList.toggle("has",lastChips.length>0)}
 function welcome(){box.innerHTML="";var w=h("div","wai-hello"),o=h("div","orb");o.innerHTML=$("waiFab").querySelector("svg").outerHTML;
- w.append(o,h("h3",0,u("hi",NAME)),h("p",0,ROLE=="worker"?u("subw"):u("subc")));box.appendChild(w);
+ w.append(o,h("h3",0,u("hi",NAME)),h("p",0,ROLE=="worker"?u("subw"):u("subc")));w.appendChild(h("div","wai-ai",u("aishort")));box.appendChild(w);
  var g=h("div","wai-sg");START[ROLE].forEach(function(s){var l=chipLabel(s[1]),b=h("button");b.append(h("span",0,s[0]),document.createTextNode(l));b.onclick=function(){ask(s[1],l)};g.appendChild(b)});
  var m=h("div","wai-m a");m.style.maxWidth="100%";m.appendChild(g);box.appendChild(m);chips([])}
 
 /* ---------- messages ---------- */
-var ICON={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',lis:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6"/></svg>'};
-function bubble(role,text,err,ts){var m=h("div","wai-m "+(role=="user"?"u":"a")),b=h("div","wai-b"+(err?" err":""));fmt(b,text);m.appendChild(b);
- if(role!="user"&&!err){var a=h("div","wai-acts"),c=h("button"),l=h("button");c.innerHTML=ICON.copy+"<span>"+u("copy")+"</span>";l.innerHTML=ICON.lis+"<span>"+u("listen")+"</span>";
-  c.onclick=function(){try{navigator.clipboard.writeText(String(text).replace(/\*/g,""));c.lastChild.textContent=u("copied")}catch(e){}};
-  l.onclick=function(){say(text,true)};a.append(l,c);m.appendChild(a)}
+var ICON={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',lis:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 1.6H7"/></svg>',dn:'<svg viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 8a2 2 0 0 0 2-2v-4h6a2 2 0 0 0 2-2l-1.5-7A2 2 0 0 0 17.5 4H7"/></svg>',retry:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>'};
+function bubble(role,text,err,ts){var m=h("div","wai-m "+(role=="user"?"u":"a")),b=h("div","wai-b"+(err?" err":""));fmt(b,text);m.appendChild(b);m.dataset.text=text;
+ if(role!="user"&&!err){var a=h("div","wai-acts"),c=h("button"),l=h("button"),up=h("button","fb"),dn=h("button","fb");
+  c.innerHTML=ICON.copy+"<span>"+u("copy")+"</span>";l.innerHTML=ICON.lis+"<span>"+u("listen")+"</span>";up.innerHTML=ICON.up;dn.innerHTML=ICON.dn;
+  up.title=up.ariaLabel=u("good");dn.title=dn.ariaLabel=u("bad");
+  c.onclick=function(){try{navigator.clipboard.writeText(String(m.dataset.text).replace(/\*/g,""));c.lastChild.textContent=u("copied")}catch(e){}};
+  l.onclick=function(){say(m.dataset.text,true)};
+  up.onclick=function(){feedback(m,up,dn,1)};dn.onclick=function(){feedback(m,dn,up,-1)};
+  a.append(l,c,up,dn);m.appendChild(a)}
+ if(role!="user"&&err){var a2=h("div","wai-acts"),rt=h("button");rt.innerHTML=ICON.retry+"<span>"+u("retry")+"</span>";
+  rt.onclick=function(){if(lastAsk){m.remove();ask(lastAsk.t,lastAsk.label,true)}};a2.appendChild(rt);m.appendChild(a2)}
+ if(role=="user"){var a3=h("div","wai-acts ed"),ed=h("button");ed.innerHTML=ICON.edit;ed.title=ed.ariaLabel=u("edit");
+  ed.onclick=function(){tx.value=m.dataset.text;grow();tx.focus()};a3.appendChild(ed);m.appendChild(a3)}
  m.appendChild(h("div","wai-t",ts||clock()));box.appendChild(m);down();return m}
 function typing(){var m=h("div","wai-m a"),b=h("div","wai-b wai-typing");b.append(h("i"),h("i"),h("i"));m.appendChild(b);box.appendChild(m);down();return m}
-function reveal(text,cb){var m=bubble("assistant",""),b=m.querySelector(".wai-b");b.textContent="";var plain=String(text).replace(/\*/g,""),w=plain.split(" "),i=0;
- var bs=m.querySelectorAll(".wai-acts button");if(bs.length>1){bs[0].onclick=function(){say(text,true)};bs[1].onclick=function(){try{navigator.clipboard.writeText(plain);bs[1].lastChild.textContent=u("copied")}catch(e){}}}
+function reveal(text,cb){var m=bubble("assistant",""),b=m.querySelector(".wai-b");m.dataset.text=text;b.textContent="";var plain=String(text).replace(/\*/g,""),w=plain.split(" "),i=0;
+ var bs=m.querySelectorAll(".wai-acts button");
  if(text.length>500||matchMedia("(prefers-reduced-motion:reduce)").matches){fmt(b,text);cb&&cb();return}
  function done(){clearInterval(revTimer);revTimer=null;revealing=false;finishRev=null;b.textContent="";fmt(b,text);sendUI();down();cb&&cb()}
  revealing=true;finishRev=done;sendUI();
@@ -415,10 +520,11 @@ function reveal(text,cb){var m=bubble("assistant",""),b=m.querySelector(".wai-b"
 function card(c){var d=h("div","wai-card");
  if(c.type=="workers"){c.items.forEach(function(w){var r=h("div","wai-wk"),p=h("div","wai-pic");if(w.photo){var im=h("img");im.src=w.photo;im.alt="";p.appendChild(im)}else p.textContent=(w.name||"?")[0].toUpperCase();
   var i=h("div");i.style.flex=1;var n=h("b",0,w.name);if(w.verified){var v=h("span");v.innerHTML='<svg class="wai-vf" viewBox="0 0 24 24"><path d="M12 2l2.4 2 3.1-.3 1 3 2.7 1.6-1 3 1 3-2.7 1.6-1 3-3.1-.3L12 22l-2.4-2-3.1.3-1-3L2.8 15.7l1-3-1-3 2.7-1.6 1-3 3.1.3z" fill="currentColor" stroke="none"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#fff"/></svg>';v.style.color="var(--b)";n.appendChild(v)}
+  var fv=h("button","wai-fav");fv.type="button";fv.title=fv.ariaLabel=u("fav");fv.textContent=isFav(w.id)?"♥":"♡";fv.onclick=function(){fv.textContent=toggleFav(w)?"♥":"♡"};n.appendChild(fv);
   var s=h("div","wai-st",w.rating==null?tr("New"):"★ "+w.rating);s.appendChild(h("em",0,"  · "+w.jobs_done+" "+tr("jobs done")));var t=h("div","wai-tags");
   [cat(w.category),w.location,w.experience?w.experience+" "+tr("exp"):null,w.rate?"₹"+w.rate:null].forEach(function(x){if(x)t.appendChild(h("span",0,x))});if(w.available!=null)t.appendChild(h("span",w.available?"ok":"",tr(w.available?"Available":"Busy")));
   var bt=h("div","wai-btns"),a=h("a","wai-btn g",tr("View profile"));a.href="worker.php?id="+w.id;var k=h("button","wai-btn p",tr("Book"));
-  k.onclick=function(){ask("Book worker #"+w.index,tr("Book")+" · "+w.name)};bt.append(a,k);i.append(n,s,t,bt);r.append(p,i);d.appendChild(r)})}
+  k.onclick=function(){ask("Book worker #"+w.index,tr("Book")+" · "+w.name)};bt.append(a,k);i.append(n,s,t,bt);r.append(p,i);d.appendChild(r)});if(c.items.length>1){var cb=h("button","wai-btn g",u("cmp"));cb.style.marginTop="10px";cb.onclick=function(){cb.remove();d.appendChild(compareTable(c.items.slice(0,3)))};d.appendChild(cb)}}
  else if(c.type=="estimate"){d.appendChild(h("h4",0,tr("Estimated price")+" · "+cat(c.category)));d.appendChild(h("div","wai-big","₹"+c.low+" – ₹"+c.high));d.appendChild(h("div","wai-note",tr("Typical")+" ₹"+c.avg+" · "+tr("based on")+" "+c.samples+" "+tr("past paid WorkOnnect jobs. This is an estimate, not a confirmed quotation.")))}
  else if(c.type=="confirm"){d.appendChild(h("h4",0,tr("Review your booking")));[[tr("Worker"),c.worker],[tr("Job"),c.title],[tr("When"),String(c.slot).replace("T"," ")],[tr("Where"),c.location||"–"]].forEach(function(r){var x=h("div","wai-row");x.append(h("span",0,r[0]),h("b",0,r[1]));d.appendChild(x)});
   var bt=h("div","wai-btns");bt.style.marginTop="10px";var ok=h("button","wai-btn p",tr("Confirm booking")),no=h("button","wai-btn g",tr("Not now"));
@@ -462,7 +568,12 @@ var MALE=/(prabhat|ravi|madhur|gagan|hemant|rishi|guy|david|mark|james|daniel|al
     FEM=/(neerja|swara|heera|sapna|kalpana|veena|lekha|priya|aria|jenny|samantha|zira|susan|anu|female)/i,
     NAT=/(natural|online|neural)/i;
 function isMale(v){return !!v&&MALE.test(v.name)&&!FEM.test(v.name)}
-function pickVoice(){var l=LC[lang].toLowerCase(),pre=l.split("-")[0];
+function voicePool(){var l=LC[lang].toLowerCase(),pre=l.split("-")[0];
+ var pool=VOICES.filter(function(v){return v.lang.toLowerCase().replace("_","-")==l});
+ if(!pool.length)pool=VOICES.filter(function(v){return v.lang.toLowerCase().indexOf(pre)==0});
+ if(!pool.length&&lang=="en")pool=VOICES.filter(function(v){return /^en/i.test(v.lang)});return pool}
+function pickVoice(){var want=(SET.voice||{})[lang];if(want){var f=VOICES.filter(function(v){return v.name==want})[0];if(f)return f}
+ var l=LC[lang].toLowerCase(),pre=l.split("-")[0];
  var pool=VOICES.filter(function(v){return v.lang.toLowerCase().replace("_","-")==l});
  if(!pool.length)pool=VOICES.filter(function(v){return v.lang.toLowerCase().indexOf(pre)==0});
  if(!pool.length&&lang=="en")pool=VOICES.filter(function(v){return /^en/i.test(v.lang)});
@@ -482,13 +593,13 @@ function chunkText(text,max){var out=[];(text.match(/[^.!?।]+[.!?।]*/g)||[te
 function playOnline(text,tok){var q=chunkText(text,170),i=0;setSpeaking(true);
  function fail(){if(tok!=spkToken)return;setSpeaking(false);toast(u("voicefail"))}
  (function next(){if(tok!=spkToken)return;if(i>=q.length){setSpeaking(false);return}
-  var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang+"&q="+encodeURIComponent(q[i++]));aud=a;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=.88;a.onended=next;a.onerror=fail;
+  var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang+"&q="+encodeURIComponent(q[i++]));aud=a;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=Math.min(1.5,.88*SET.speed);a.onended=next;a.onerror=fail;
   var p=a.play();if(p&&p.catch)p.catch(fail)})()}
 function say(t,force){if(!(speak||force))return;stopSpeak();var text=prep(t);if(!text)return;var tok=spkToken,v=window.speechSynthesis?pickVoice():null;
  if(!v&&lang!="en"){if(!warned[lang]){warned[lang]=1;toast(u("online"))}playOnline(text,tok);return}
  if(!window.speechSynthesis)return;
  var parts=(text.match(/[^.!?।]+[.!?।]*/g)||[text]).map(function(s){return s.trim()}).filter(Boolean);
- parts.forEach(function(p,idx){var x=new SpeechSynthesisUtterance(p);x.lang=v?v.lang:LC[lang];if(v)x.voice=v;x.rate=lang=="en"?.97:.92;x.pitch=isMale(v)?.95:.78;x.volume=1;
+ parts.forEach(function(p,idx){var x=new SpeechSynthesisUtterance(p);x.lang=v?v.lang:LC[lang];if(v)x.voice=v;x.rate=(lang=="en"?.97:.92)*SET.speed;x.pitch=((SET.voice||{})[lang]&&v&&v.name==SET.voice[lang])?1:(isMale(v)?.95:.78);x.volume=1;
   if(idx==0)x.onstart=function(){if(tok==spkToken)setSpeaking(true)};
   if(idx==parts.length-1)x.onend=x.onerror=function(){if(tok==spkToken)setSpeaking(false)};
   speechSynthesis.speak(x)})}
@@ -501,16 +612,17 @@ function spkUI(){spkB.innerHTML=speak?SPK.on:SPK.off;spkB.classList.toggle("on",
 spkB.onclick=function(){speak=!speak;try{localStorage.setItem("wai_spk",speak?"1":"0")}catch(e){}if(!speak)stopSpeak();spkUI();toast(speak?u("spkon"):u("spkoff"))};
 
 /* ---------- sending ---------- */
-function ask(t,label){t=(t||"").trim();if(!t||busy)return;if(!hist.length)box.innerHTML="";stopAll();clearTimeout(autoT);chips([]);
- var shown=label||t,ts=clock();bubble("user",shown,false,ts);hist.push({r:"u",t:shown,ts:ts});tx.value="";grow();busy=true;sendUI();var ty=typing(),spoken=viaVoice;
+function ask(t,label,again){t=(t||"").trim();if(!t||busy)return;if(viewing)exitView();if(!hist.length&&!again)box.innerHTML="";stopAll();clearTimeout(autoT);chips([]);
+ var dl=/[\u0C80-\u0CFF]/.test(t)?"kn":/[\u0900-\u097F]/.test(t)?"hi":null;if(dl&&dl!=lang&&!again){lang=dl;try{localStorage.setItem("wai_lang",lang)}catch(e){}applyLang()}
+ var shown=label||t,ts=clock();if(!again){lastAsk={t:t,label:label};bubble("user",shown,false,ts);hist.push({r:"u",t:shown,ts:ts})}tx.value="";grow();busy=true;sendUI();var ty=typing(),spoken=viaVoice;
  post({message:t,lang:lang}).then(function(r){ty.remove();busy=false;sendUI();viaVoice=false;
   if(r.error){bubble("assistant",r.error,true);return}
-  reveal(r.reply,function(){(r.cards||[]).forEach(function(c){box.appendChild(wrap(card(c)))});chips(r.chips);down()});hist.push({r:"a",t:r.reply,ts:clock()});save();
+  reveal(r.reply,function(){(r.cards||[]).forEach(function(c){box.appendChild(wrap(card(c)))});chips(r.chips&&r.chips.length?r.chips:fallbackChips());down()});hist.push({r:"a",t:r.reply,ts:clock()});save();if(!root.classList.contains("open")){unread++;setBadge();beep()}
   var extra="";if((r.cards||[]).some(function(c){return c.type=="clock"})){var n=new Date();try{extra=" "+n.toLocaleTimeString(LC[lang],{hour:"numeric",minute:"2-digit",hour12:true})+". "+n.toLocaleDateString(LC[lang],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}}
   say(r.reply+extra,spoken)})}
 send.onclick=function(){if(speaking||revealing){stopAll();return}if(tx.value.trim()&&!busy){send.classList.add("fly");setTimeout(function(){send.classList.remove("fly")},600)}ask(tx.value)};tx.onkeydown=function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!speaking&&!revealing)ask(tx.value)}};
 function grow(){tx.style.height="auto";tx.style.height=Math.min(tx.scrollHeight,96)+"px"}tx.oninput=function(){clearTimeout(autoT);viaVoice=false;grow()};
-$("waiNew").onclick=function(){stopAll();hist=[];save();post({action:"reset"});welcome()};
+$("waiNew").onclick=function(){closeMenu();stopAll();archive();viewing=false;hist=[];save();post({action:"reset"});welcome()};
 
 /* ---------- voice input (continuous, waits for pauses, English / Kannada / Hindi) ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recGot=false,recErr=false,autoT=null,silT=null,maxT=null;
@@ -545,8 +657,126 @@ if(!SR){mic.onclick=function(){toast(u("nomic"))}}else{
  document.addEventListener("visibilitychange",function(){if(document.hidden)cancelRec()});
  window.addEventListener("pagehide",cancelRec)}
 
+/* ---------- extra features ---------- */
+var menuP=$("waiMenuP"),menuB=$("waiMenu"),pan=$("waiPan"),panT=$("waiPanT"),panB=$("waiPanB");
+function uiLabels(){var M={waiNew:"newc",waiHist:"hist",waiFav:"fav",waiLoc:"loc",waiSup:"sup",waiFbk:"fbk",waiSet:"set"};
+ for(var k in M){var e=$(k),sp=e&&e.querySelector("span");if(sp)sp.textContent=u(M[k])}
+ menuB.title=menuB.ariaLabel=u("menu");$("waiPanBack").title=$("waiPanBack").ariaLabel=u("backc");
+ var hs=$("waiHint").querySelector("span");if(hs)hs.textContent=u("hint")}
+function setBadge(){var b=$("waiBadge");b.hidden=!unread;b.textContent=unread>9?"9+":unread}
+function beep(){if(!SET.sound)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var x=beep.c||(beep.c=new C()),o=x.createOscillator(),g=x.createGain(),t=x.currentTime;
+ o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1175,t+.09);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+ o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+.27)}catch(e){}}
+function fallbackChips(){return START[ROLE].map(function(x){return x[1]}).slice(0,3)}
+
+/* menu + full-screen panels */
+function closeMenu(){menuP.hidden=true;menuB.setAttribute("aria-expanded","false")}
+menuB.onclick=function(e){e.stopPropagation();var o=menuP.hidden;menuP.hidden=!o;menuB.setAttribute("aria-expanded",o)};
+document.addEventListener("click",function(e){if(!menuP.hidden&&!menuP.contains(e.target)&&!menuB.contains(e.target))closeMenu()});
+function openPan(title,fn){closeMenu();panT.textContent=title;panB.innerHTML="";fn(panB);pan.hidden=false;$("waiPanBack").focus()}
+function closePan(){pan.hidden=true;tx.focus()}
+$("waiPanBack").onclick=closePan;
+
+/* feedback (kept on this device, and sent to the server as action "feedback" if it supports it) */
+/* feedback: kept in a queue on this device and sent to the server (action "feedback"); retried until delivered */
+function fbq(){try{return JSON.parse(localStorage.getItem("wai_fbq")||"[]")}catch(e){return[]}}
+function fbsave(q){try{localStorage.setItem("wai_fbq",JSON.stringify(q.slice(-50)))}catch(e){}}
+var fbBusy=false;
+function flushFb(){if(fbBusy)return;var q=fbq();if(!q.length)return;fbBusy=true;var p=q[0];
+ fetch("ai_chat.php",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":CSRF},body:JSON.stringify(Object.assign({action:"feedback"},p)),credentials:"same-origin"})
+  .then(function(r){return r.json()}).then(function(j){fbBusy=false;if(j&&j.ok){var l=fbq().filter(function(x){return x.fid!=p.fid||x.n!=p.n});fbsave(l);flushFb()}}).catch(function(){fbBusy=false})}
+function sendFb(p){p.lang=lang;p.page=location.pathname;p.n=Date.now();var q=fbq().filter(function(x){return !(x.fid==p.fid&&x.n!=p.n&&false)});q.push(p);fbsave(q);flushFb()}
+function newFid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function prevQuestion(m){var e=m.previousElementSibling;while(e){if(e.classList&&e.classList.contains("u"))return e.dataset.text||"";e=e.previousElementSibling}return""}
+function feedback(m,on,off,v){on.classList.add("on");off.classList.remove("on");
+ if(!m.dataset.fid)m.dataset.fid=newFid();
+ var base={fid:m.dataset.fid,kind:"reply",value:v,question:String(prevQuestion(m)).slice(0,500),reply:String(m.dataset.text||"").slice(0,1500)};
+ sendFb(Object.assign({},base));
+ var old=m.querySelector(".wai-fbp");if(old)old.remove();
+ if(v>0){toast(u("thx"));return}
+ /* thumbs-down: ask what went wrong (optional) */
+ var pn=h("div","wai-fbp"),rs=h("div","rs"),sel="",inp=h("input"),go=h("button","wai-btn p",u("fbsend"));
+ pn.appendChild(h("b",0,u("fbwhy")));
+ ["rs1","rs2","rs3","rs4"].forEach(function(k){var b=h("button",0,u(k));b.type="button";b.onclick=function(){rs.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");sel=u(k)};rs.appendChild(b)});
+ inp.type="text";inp.maxLength=300;inp.placeholder=u("fbplace");go.type="button";go.onclick=function(){sendFb(Object.assign({},base,{reason:sel,comment:inp.value.trim()}));pn.remove();toast(u("fbsent"))};
+ pn.append(rs,inp,go);var t=m.querySelector(".wai-t");m.insertBefore(pn,t)}
+$("waiFbk").onclick=function(){openPan(u("fbk"),function(b){var stars=0,wrap=h("div","wai-fbx"),row=h("div","wai-stars"),ta=h("textarea"),go=h("button","wai-btn p",u("fbsend")),fid=newFid();
+ wrap.style.cssText="display:flex;flex-direction:column;gap:10px";wrap.appendChild(h("div","wai-fine",u("fbrate")));
+ for(var i=1;i<=5;i++)(function(n){var bt=h("button",0,"★");bt.type="button";bt.ariaLabel=n+"/5";bt.onclick=function(){stars=n;row.querySelectorAll("button").forEach(function(x,k){x.classList.toggle("on",k<n)})};row.appendChild(bt)})(i);
+ ta.maxLength=1000;ta.placeholder=u("fbplace");go.type="button";
+ go.onclick=function(){if(!stars&&!ta.value.trim()){toast(u("pick"));return}sendFb({fid:fid,kind:"general",stars:stars,comment:ta.value.trim()});toast(u("fbsent"));closePan()};
+ wrap.append(row,ta,go);b.appendChild(wrap)})};
+window.addEventListener("online",flushFb);setTimeout(flushFb,3000);
+
+/* chat history (saved on this device) */
+var HK="wai_h_"+root.dataset.uid;
+function loadH(){try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}}
+function saveH(a){try{localStorage.setItem(HK,JSON.stringify(a.slice(0,20)))}catch(e){}}
+function archive(){if(!hist.length)return;var f=hist.filter(function(m){return m.r=="u"})[0],a=loadH(),d=new Date();
+ var when=d.toLocaleDateString(LC[lang],{day:"numeric",month:"short"})+" "+clock();
+ a.unshift({id:d.getTime(),when:when,title:String(f?f.t:"Chat").slice(0,48),msgs:hist.slice(-30)});saveH(a)}
+function viewPast(e){closePan();stopAll();viewing=true;box.innerHTML="";chips([]);
+ var v=h("div","wai-view"),bk=h("button",0,u("backc"));v.append(h("span",0,"📜 "+u("past")+" · "+e.when),bk);bk.onclick=exitView;box.appendChild(v);
+ e.msgs.forEach(function(m){bubble(m.r=="u"?"user":"assistant",m.t,false,m.ts||"")});box.scrollTop=0}
+function exitView(){if(!viewing)return;viewing=false;box.innerHTML="";if(hist.length)hist.forEach(function(m){bubble(m.r=="u"?"user":"assistant",m.t,false,m.ts||"")});else welcome();chips(lastChips)}
+$("waiHist").onclick=function(){openPan(u("hist"),function(b){var a=loadH();
+ if(!a.length){b.appendChild(h("div","wai-empty",u("nohist")));return}
+ a.forEach(function(e,i){var r=h("div","wai-li"),g=h("button","gr"),x=h("button","x","×");g.append(h("b",0,e.title),h("small",0,e.when+" · "+e.msgs.length));
+  g.onclick=function(){viewPast(e)};x.title=x.ariaLabel="Delete";
+  x.onclick=function(){var l=loadH();l.splice(i,1);saveH(l);$("waiHist").onclick()};r.append(g,x);b.appendChild(r)})})};
+
+/* favourite workers */
+var FK="wai_fav_"+root.dataset.uid;
+function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}
+function setFavs(a){try{localStorage.setItem(FK,JSON.stringify(a))}catch(e){}}
+function isFav(id){return favs().some(function(x){return x.id==id})}
+function toggleFav(w){var a=favs(),i=a.findIndex(function(x){return x.id==w.id});if(i>=0){a.splice(i,1);setFavs(a);return false}
+ a.push({id:w.id,name:w.name,category:w.category,photo:w.photo||""});setFavs(a);return true}
+$("waiFav").onclick=function(){openPan(u("fav"),function(b){var a=favs();
+ if(!a.length){b.appendChild(h("div","wai-empty",u("nofav")));return}
+ a.forEach(function(w){var r=h("div","wai-li"),p=h("div","wai-pic");p.style.cssText="width:40px;height:40px;font-size:1rem";
+  if(w.photo){var im=h("img");im.src=w.photo;im.alt="";p.appendChild(im)}else p.textContent=(w.name||"?")[0].toUpperCase();
+  var g=h("div","gr");g.append(h("b",0,w.name),h("small",0,cat(w.category||"")));
+  var v=h("a","wai-btn g",u("viewp"));v.href="worker.php?id="+w.id;v.style.padding="6px 10px";
+  var f=h("button","wai-btn p",u("findsim"));f.style.padding="6px 10px";f.onclick=function(){closePan();ask("Find "+w.category,u("findsim")+" · "+cat(w.category))};
+  var x=h("button","x","♥");x.style.color="#e5342d";x.onclick=function(){setFavs(favs().filter(function(q){return q.id!=w.id}));$("waiFav").onclick()};
+  var bt=h("div","wai-btns");bt.append(v,f);var c=h("div");c.style.flex=1;c.append(g,bt);r.append(p,c,x);b.appendChild(r)})})};
+
+/* compare workers */
+function cap(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1)}
+function compareTable(list){var g=h("div","wai-cmp");g.style.gridTemplateColumns="auto repeat("+list.length+",1fr)";
+ g.appendChild(h("div"));list.forEach(function(w){g.appendChild(h("div","h",w.name))});
+ [[tr("Rating"),function(w){return w.rating==null?tr("New"):"★ "+w.rating}],[tr("Jobs done"),function(w){return w.jobs_done}],[cap(tr("experience")),function(w){return w.experience||"–"}],[cap(tr("rate")),function(w){return w.rate?"₹"+w.rate:"–"}],[tr("Available"),function(w){return w.available==null?"–":tr(w.available?"Yes":"No")}],[tr("Verified"),function(w){return tr(w.verified?"Yes":"No")}]].forEach(function(r){
+  g.appendChild(h("div","l",r[0]));list.forEach(function(w){g.appendChild(h("div",0,String(r[1](w))))})});
+ g.appendChild(h("div"));list.forEach(function(w){var a=h("a","wai-btn p",u("viewp"));a.href="worker.php?id="+w.id;a.style.padding="6px 8px";g.appendChild(a)});return g}
+
+/* share location */
+$("waiLoc").onclick=function(){closeMenu();if(!navigator.geolocation){toast(u("locfail"));return}toast(u("locing"));
+ navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);ask("My location: https://maps.google.com/?q="+la+","+lo,"📍 "+u("locshared"))},function(){toast(u("locfail"))},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})};
+
+/* talk to support */
+$("waiSup").onclick=function(){closeMenu();if(SUPPORT_URL)window.open(SUPPORT_URL,"_blank","noopener");else ask("Talk to support",u("sup"))};
+
+/* settings: dark mode, large text, sound, voice speed, clear history, AI notice */
+$("waiSet").onclick=function(){openPan(u("set"),function(b){
+ function sw(label,key){var r=h("label","wai-set"),i=h("input");i.type="checkbox";i.checked=!!SET[key];i.onchange=function(){SET[key]=i.checked;saveSet();applySet()};r.append(h("span",0,label),i);b.appendChild(r)}
+ sw(u("dark"),"dark");sw(u("big"),"big");sw(u("snd"),"sound");
+ loadV();var vr=h("div","wai-vrow"),pool=voicePool(),ln=h("div","ln"),sl=h("select","wai-sel"),pv=h("button","wai-btn g","▶ "+u("prev"));
+ vr.appendChild(h("span",0,u("vc")));sl.appendChild(new Option(u("vauto"),""));
+ pool.forEach(function(v){var g=MALE.test(v.name)&&!FEM.test(v.name)?" ♂":FEM.test(v.name)?" ♀":"";sl.appendChild(new Option(v.name+" ("+v.lang+")"+g,v.name))});
+ sl.value=(SET.voice||{})[lang]||"";if(sl.value!==((SET.voice||{})[lang]||""))sl.value="";
+ sl.onchange=function(){SET.voice=SET.voice||{};SET.voice[lang]=sl.value;saveSet()};
+ pv.type="button";pv.onclick=function(){say(u("vsample"),true)};ln.append(sl,pv);vr.appendChild(ln);
+ if(!pool.length){sl.disabled=true;vr.appendChild(h("div","wai-fine",u("vnone")))}
+ b.appendChild(vr);
+ var r=h("div","wai-set"),sg=h("div","wai-seg");r.appendChild(h("span",0,u("spd")));
+ [[.85,"slow"],[1,"norm"],[1.15,"fast"]].forEach(function(o){var bt=h("button",o[0]==SET.speed?"on":"",u(o[1]));bt.type="button";bt.onclick=function(){SET.speed=o[0];saveSet();sg.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});bt.classList.add("on")};sg.appendChild(bt)});
+ r.appendChild(sg);b.appendChild(r);
+ var cl=h("button","wai-btn g",u("clr"));cl.type="button";cl.style.marginTop="4px";cl.onclick=function(){if(!confirm(u("clrq")))return;try{localStorage.removeItem(HK)}catch(e){}stopAll();viewing=false;hist=[];save();post({action:"reset"});welcome();toast(u("cleared"));closePan()};
+ b.appendChild(cl);b.appendChild(h("div","wai-fine",u("ai")))})};
+
 /* ---------- language switch ---------- */
-function applyLang(){$("waiTipT").textContent=u("tip",NAME);$("waiSub").textContent=u("sub");$("waiBarL").textContent=u("bar");tx.placeholder=u("ph");$("waiFoot").textContent=u("foot");
+function applyLang(){uiLabels();$("waiTipT").textContent=u("tip",NAME);$("waiSub").textContent=u("sub");$("waiBarL").textContent=u("bar");tx.placeholder=u("ph");$("waiFoot").textContent=u("foot");
  sendUI();$("waiNew").title=$("waiNew").ariaLabel=u("newc");$("waiClose").title=$("waiClose").ariaLabel=u("close");mic.title=mic.ariaLabel=u("lis").replace("…","");spkUI();
  root.querySelectorAll(".lg button").forEach(function(x){x.classList.toggle("on",x.dataset.l==lang)});if(rec)rec.lang=LC[lang]}
 root.querySelectorAll(".lg button").forEach(function(b){b.onclick=function(){if(lang==b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem("wai_lang",lang)}catch(e){}stopSpeak();applyLang();
