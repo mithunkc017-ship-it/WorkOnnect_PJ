@@ -325,13 +325,20 @@
 
   // Auto pop-ups (gentle): join invite for new visitors, share nudge for everyone. Never more than once a day, never over another pop-up.
   var isGuest = !!$(".wm-sticky") || !!$(".wm-modal#wm-join .wm-choice") && !document.querySelector("a[href='logout.php']");
-  var joinSeen = +ls("wm-join") || 0, DAY = 864e5;
-  var joinOK = isGuest && Date.now() - joinSeen > DAY;
-  if (joinOK) {
-    var fired = false;
-    var fire = function () { if (fired || anyOpen()) return; fired = true; openModal("join"); };
-    setTimeout(fire, 16000);
-    document.addEventListener("mouseout", function (e) { if (fine && !e.relatedTarget && e.clientY <= 0 && scrollY > 300) setTimeout(fire, 100); });
+ 
+    var FIRST = 8000;           // first show after 8 seconds
+  var GAP = 10 * 60 * 1000;   // then not again for 10 minutes
+  if (isGuest) {
+    var tryJoin = function () {
+      var typing = /^(input|select|textarea)$/i.test((document.activeElement || {}).tagName || "");
+      var news = $("#wa-modal");
+      if (document.hidden || typing || anyOpen() || (news && !news.hidden)) return;
+      if (Date.now() - (+ls("wm-join") || 0) < GAP) return;
+      openModal("join");
+    };
+    setTimeout(function () { tryJoin(); setInterval(tryJoin, 30000); }, FIRST);
+    
+    document.addEventListener("mouseout", function (e) { if (fine && !e.relatedTarget && e.clientY <= 0 && scrollY > 300) tryJoin(); });
   }
   var nd = $(".wm-nudge");
   if (nd && ls("wm-nudge") !== "1" && !reduce) {

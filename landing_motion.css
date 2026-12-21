@@ -1023,3 +1023,38 @@ body.wk-page .wm-ad>span:not(.wm-adic){color:#5b6b8c!important}
 .wm-torch.is-on{opacity:1}
 .wm-torch.is-out{opacity:0}
 @media(prefers-reduced-motion:reduce){.wm-torch{transition:none}}
+
+/* ===== Welcome popup redesign: paste at the VERY BOTTOM of landing_motion.css ===== */
+body.wk-page #wm-join .wm-mcard{isolation:isolate;box-sizing:border-box;width:min(460px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:44px 26px 18px;border:0;border-radius:32px;background:#fff;color:#0b1b3a;box-shadow:0 32px 80px rgba(8,18,37,.45)}
+/* curved blue header (replaces the rotating glow that caused the white scrollbars) */
+body.wk-page #wm-join .wm-mcard::before{content:"";position:absolute;inset:0 0 auto 0;height:100px;z-index:-1;border-radius:0 0 50% 50%/0 0 44px 44px;background:radial-gradient(circle at 16% 30%,rgba(255,255,255,.22) 0 34px,transparent 35px),radial-gradient(circle at 82% 82%,rgba(255,255,255,.16) 0 46px,transparent 47px),linear-gradient(135deg,#2f7bff,#1246b8);animation:none}
+
+body.wk-page #wm-join .wm-mic{position:relative;width:88px;height:88px;border-radius:50%;background:#fff;box-shadow:0 14px 30px rgba(26,94,230,.3);animation:wjFloat 4s ease-in-out infinite}
+body.wk-page #wm-join .wm-mic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #2f7bff;animation:wjRing 2.4s ease-out infinite}
+body.wk-page #wm-join .wm-mic svg{width:42px;height:42px;color:#1a5ee6}
+
+body.wk-page #wm-join h2{margin:20px auto 8px;max-width:15ch;color:#0b1b3a!important;font-size:clamp(24px,6vw,29px);text-wrap:balance}
+body.wk-page #wm-join p{margin:0 auto 20px;max-width:36ch;color:#4a5878!important;opacity:1;font-size:15px;line-height:1.55;text-wrap:balance}
+body.wk-page #wm-join .wm-mx{top:12px;right:12px;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;line-height:1;background:rgba(255,255,255,.2);color:#fff}
+
+body.wk-page #wm-join .wm-pick{padding:16px 62px 16px 20px;border-radius:22px 22px 22px 6px;animation:wjIn .6s cubic-bezier(.2,1.2,.4,1) .2s backwards}
+body.wk-page #wm-join .wm-pick:not(.wm-pick2){background:linear-gradient(135deg,#2f7bff,#1a4fd0);color:#fff!important;box-shadow:0 12px 24px rgba(26,94,230,.3)}
+body.wk-page #wm-join .wm-pick:not(.wm-pick2) :is(b,span){color:#fff!important}
+body.wk-page #wm-join .wm-pick2{background:#f0f5ff;color:#0b1b3a!important;box-shadow:inset 0 0 0 2px #bcd2fb;animation-delay:.32s}
+body.wk-page #wm-join .wm-pick2 b{color:#0b1b3a!important}
+body.wk-page #wm-join .wm-pick2 span{color:#4a5878!important}
+body.wk-page #wm-join .wm-pick em{width:38px;height:38px;transition:translate .3s}
+body.wk-page #wm-join .wm-pick2 em{background:#1a5ee6;color:#fff}
+body.wk-page #wm-join .wm-pick:hover em{translate:5px 0}
+/* one light sweep across the main choice */
+body.wk-page #wm-join .wm-pick:not(.wm-pick2)::after{content:"";position:absolute;top:0;bottom:0;left:-50%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);animation:wjSweep 4s ease-in-out 1s infinite;pointer-events:none}
+
+body.wk-page #wm-join .wm-mini{gap:8px;opacity:1}
+body.wk-page #wm-join .wm-mini li{padding:6px 11px;border-radius:999px;background:#f0f5ff;color:#27406f;font-size:12.5px}
+body.wk-page #wm-join .wm-mini svg{color:#1a5ee6}
+body.wk-page #wm-join .wm-later{color:#4a5878}
+
+@keyframes wjFloat{50%{transform:translateY(-6px)}}
+@keyframes wjRing{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
+@keyframes wjIn{from{opacity:0;translate:0 18px}}
+@keyframes wjSweep{0%{left:-50%}45%,100%{left:130%}}
