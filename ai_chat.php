@@ -11,6 +11,9 @@ $RATE = 30;               // max messages per minute per session
 $role = $u["role"];
 $L = "en";
 
+require_once __DIR__ . "/ai_feedback.php";
+if (wai_fb_is_request()) { wai_fb_handle(); }
+
 /* ================= helpers ================= */
 function out($a, $c = 200) { http_response_code($c); echo json_encode($a, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 function err($m) { return ["error" => $m]; }
