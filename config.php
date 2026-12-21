@@ -844,6 +844,7 @@ function head($t)
                 '<a href="disputes.php"><span class="material-icons mi">balance</span>Disputes</a>' .
                 '<a href="verifications.php"><span class="material-icons mi">fact_check</span>Verifications</a>' .
                 '<a href="complaints.php"><span class="material-icons mi">report</span>Complaints</a>' .
+                '<a href="admin_ai_feedback.php"><span class="material-icons mi">rate_review</span>AI Feedback</a>' .
                 '<a href="announcements.php"><span class="material-icons mi">campaign</span>Announcements</a>' .
                 '<a href="log.php"><span class="material-icons mi">history</span>Activity</a>' .
                 '<a href="dash.php" id="admBtn" onclick="return window.admTog ? admTog() : true"><span class="material-icons mi">apps</span>More Tools</a>';
@@ -985,6 +986,12 @@ require_once __DIR__ . "/login_otp.php";
 require_once __DIR__ . "/notif_lib.php";
 require_once __DIR__ . "/payment_flow.php";
 require_once __DIR__ . "/announce_lib.php";
+
+// AI chat feedback: when the chat widget posts feedback to ai_chat.php, save it (see ai_feedback.php)
+if (basename($_SERVER["SCRIPT_NAME"]) === "ai_chat.php") {
+    require_once __DIR__ . "/ai_feedback.php";
+    if (wai_fb_is_request()) { wai_fb_handle(); }
+}
 
 // Render the AI assistant once for logged-in users; the buffer above injects it into every HTML page
 if (me() && !in_array(basename($_SERVER["SCRIPT_NAME"]), ["ai_chat.php", "chat.php"])) {
