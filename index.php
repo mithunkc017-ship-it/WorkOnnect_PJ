@@ -1,5 +1,5 @@
 <?php
-// Homepage v16: premium landing design + motion layer (background video, poster showcase, marquee, animations).
+// Homepage v17: premium landing design + motion layer + Latest Announcements section (with details popup).
 // English only - no Kannada on this page.
 // Styles: landing.css + landing_motion.css | behaviour: landing.js + landing_motion.js | icons: landing_icons.svg | nav/footer: landing_nav.php, landing_footer.php
 // Optional background video: put files in /media/ named workonnect-hero.mp4 (and/or .webm) and optionally hero-poster.jpg
@@ -43,6 +43,34 @@ $wkSvg = function ($id, $cls = "wk-i") {
         $id .
         '"/></svg>';
 };
+
+// ---- Latest Announcements section (read-only; same visibility rules as the top banner) ----
+$waList = [];
+try {
+    $waRole = $u["role"] ?? "guest";
+    foreach ($pdo->query("SELECT * FROM announcements WHERE active=1 ORDER BY id DESC LIMIT 3")->fetchAll() as $waRow) {
+        if (!empty($waRow["expires_at"]) && strtotime($waRow["expires_at"]) <= time()) {
+            continue;
+        }
+        $waAudRow = $waRow["audience"] ?? "all";
+        if ($waAudRow != "all" && $waAudRow != $waRole) {
+            continue;
+        }
+        $waList[] = $waRow;
+    }
+} catch (Exception $waEx) {
+    $waList = [];
+}
+$waTitle = function ($t) {
+    $w = preg_split("/\s+/", trim((string) $t));
+    $n = count($w);
+    $k = $n >= 3 ? 2 : ($n == 2 ? 1 : 0);
+    if (!$k) {
+        return e($t);
+    }
+    return e(implode(" ", array_slice($w, 0, $n - $k))) . " <em>" . e(implode(" ", array_slice($w, $n - $k))) . "</em>";
+};
+
 $wkStars = function ($n) {
     $o = "";
     for ($i = 1; $i <= 5; $i++) {
@@ -215,7 +243,7 @@ if ($u && $wkLogout === null) {
 }
 $wkH = str_replace(
     "</head>",
-    '<meta name="description" content="Workonnect connects you with trusted local professionals. Post a job, get offers and track the work in one place."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="landing_motion.css?v=' . (int) @filemtime(__DIR__ . "/landing_motion.css") . '"><script>document.documentElement.classList.add("wk-js")</script></head>',
+    '<meta name="description" content="Workonnect connects you with trusted local professionals. Post a job, get offers and track the work in one place."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="landing_motion.css?v=' . (int) @filemtime(__DIR__ . "/landing_motion.css") . '"><script>document.documentElement.classList.add("wk-js")</script></head>',
     $wkH,
 );
 $wkH = preg_replace_callback("#<body\b([^>]*)>#i", function ($m) {
@@ -370,6 +398,212 @@ readfile(__DIR__ . "/landing_icons.svg");
         </ul>
     </div>
 </section>
+
+<?php if ($waList) { ?>
+<!-- Latest Announcements: carousel of live announcements; click the megaphone for full details -->
+<section class="wk-sec wa-sec" id="announcements" aria-labelledby="wa-title">
+    <div class="wk-wrap">
+        <div class="wa-head wk-reveal">
+            <div class="wa-pillrow"><span class="wa-pill"><?= $wkSvg("bell") ?>Latest Updates</span></div>
+            <h2 id="wa-title">Latest <em>Announcements</em></h2>
+            <p class="wa-sub">Stay updated with the latest news, features and improvements from Workonnect.</p>
+        </div>
+        <div class="wa-stage wk-reveal" data-wa role="region" aria-roledescription="carousel" aria-label="Announcements">
+            <?php foreach ($waList as $i => $a) {
+                $ts = !empty($a["created"]) ? strtotime($a["created"]) : (int) ($a["pub_at"] ?? 0);
+                $ttl = trim((string) ($a["title"] ?? "")) !== "" ? $a["title"] : "Announcement";
+                $mt = $a["media_type"] ?? "";
+                $mu = $a["media_url"] ?? "";
+                $waAud = ["all" => "Everyone", "customer" => "Customers", "worker" => "Workers"][$a["audience"] ?? "all"] ?? "Everyone"; ?>
+                <article class="wa-card<?= $i == 0 ? " on" : "" ?>">
+                    <i class="wa-wave" aria-hidden="true"></i>
+                    <i class="wa-dotsbg" aria-hidden="true"></i>
+                    <span class="wa-corner" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#1a5ee6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/></svg>
+                    </span>
+                    <button type="button" class="wa-art" data-wa-open aria-label="View announcement details">
+                        <svg viewBox="0 0 200 200" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="wacone<?= $i ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient>
+                                <linearGradient id="wablue<?= $i ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1a4fd0"/></linearGradient>
+                            </defs>
+                            <g stroke="#1a5ee6" stroke-width="9" stroke-linecap="round" fill="none">
+                                <path d="M112 34l-6 22"/><path d="M142 44l-14 16"/><path d="M168 66l-22 6"/>
+                            </g>
+                            <g transform="rotate(-24 100 112)">
+                                <rect x="82" y="120" width="20" height="46" rx="9" fill="url(#wablue<?= $i ?>)"/>
+                                <path d="M34 96q0-14 14-14h20v52H48q-14 0-14-14z" fill="url(#wablue<?= $i ?>)"/>
+                                <path d="M66 82L140 44v104L66 134z" fill="url(#wacone<?= $i ?>)"/>
+                                <ellipse cx="142" cy="96" rx="19" ry="54" fill="url(#wablue<?= $i ?>)"/>
+                                <ellipse cx="142" cy="96" rx="11" ry="43" fill="#eaf1ff"/>
+                            </g>
+                        </svg>
+                        <span class="wa-hint">Tap for details</span>
+                    </button>
+                    <div class="wa-body">
+                        <span class="wa-tag"><?= $wkSvg("bolt") ?>New Update</span>
+                        <h3><?= $waTitle($ttl) ?></h3>
+                        <p><?= e($a["msg"]) ?></p>
+                        <ul class="wa-chips">
+                            <li><span class="wa-ci"><?= $wkSvg("users") ?></span><span>Trusted<br>Professionals</span></li>
+                            <li><span class="wa-ci"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="#16a34a" stroke="#0f7a37" stroke-width="1.4"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2"/></svg></span><span>Safe &amp; Secure</span></li>
+                            <li><span class="wa-ci"><?= $wkSvg("bolt") ?></span><span>Fast &amp; Easy</span></li>
+                        </ul>
+                        <div class="wa-foot">
+                            <?php if ($ts) { ?>
+                                <span class="wa-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><?= e(date("M j, Y", $ts)) ?></span>
+                            <?php } else { ?><span></span><?php } ?>
+                            <?php if (!empty($a["link"])) { ?>
+                                <a class="wa-btn" href="<?= e($a["link"]) ?>"><span><?= e($a["cta"] ?: "Explore Now") ?></span><?= $wkSvg("arrow") ?></a>
+                            <?php } ?>
+                        </div>
+                    </div>
+                    <!-- details shown in the popup when the megaphone is clicked (loaded only on open) -->
+                    <template class="wa-tpl">
+                        <span class="wa-tag"><?= $wkSvg("bolt") ?>Announcement details</span>
+                        <h3><?= $waTitle($ttl) ?></h3>
+                        <p><?= nl2br(e($a["msg"])) ?></p>
+                        <?php if ($mu !== "" && $mt == "embed") { ?>
+                            <div class="wa-media"><iframe src="<?= e($mu) ?>" title="Announcement video" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe></div>
+                        <?php } elseif ($mu !== "" && $mt == "video") { ?>
+                            <div class="wa-media"><video src="<?= e($mu) ?>" controls playsinline preload="metadata"></video></div>
+                        <?php } elseif ($mu !== "" && $mt == "image") { ?>
+                            <div class="wa-media"><img src="<?= e($mu) ?>" alt=""></div>
+                        <?php } ?>
+                        <dl class="wa-info">
+                            <div><dt>Published</dt><dd><?= $ts ? e(date("M j, Y", $ts)) : "-" ?></dd></div>
+                            <div><dt>Valid until</dt><dd><?= !empty($a["expires_at"]) ? e(date("M j, Y, g:i a", strtotime($a["expires_at"]))) : "Until further notice" ?></dd></div>
+                            <div><dt>For</dt><dd><?= e($waAud) ?></dd></div>
+                        </dl>
+                        <?php if (!empty($a["link"])) { ?>
+                            <a class="wa-btn" href="<?= e($a["link"]) ?>"><span><?= e($a["cta"] ?: "Explore Now") ?></span><?= $wkSvg("arrow") ?></a>
+                        <?php } ?>
+                    </template>
+                </article>
+            <?php } ?>
+            <?php if (count($waList) > 1) { ?>
+                <div class="wa-dots">
+                    <?php foreach ($waList as $i => $a) { ?><button type="button" class="<?= $i == 0 ? "on" : "" ?>" aria-label="Show announcement <?= $i + 1 ?>"></button><?php } ?>
+                </div>
+            <?php } ?>
+        </div>
+    </div>
+</section>
+
+<!-- announcement details popup -->
+<div class="wa-modal" id="wa-modal" hidden role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="wa-mcard">
+        <button type="button" class="wa-mx" aria-label="Close">&times;</button>
+        <div class="wa-mbody"></div>
+    </div>
+</div>
+
+<style>
+.wa-sec{position:relative;overflow:hidden;padding:36px 0 40px}
+.wa-sec::before{content:"";position:absolute;top:-190px;right:-130px;width:560px;height:320px;border-radius:50%;background:linear-gradient(135deg,#dbe9ff,#7fb0ff);opacity:.7;pointer-events:none}
+.wa-sec>.wk-wrap{position:relative;z-index:1}
+.wa-head{text-align:center}
+.wa-pillrow{display:flex;align-items:center;justify-content:center;gap:18px}
+.wa-pillrow::before,.wa-pillrow::after{content:"";flex:1;max-width:380px;height:1px;background:linear-gradient(90deg,transparent,#8fb3f3)}
+.wa-pillrow::after{transform:scaleX(-1)}
+.wa-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 28px;border-radius:999px;background:#eaf1ff;color:#1a5ee6;font-weight:700;font-size:1.05rem;box-shadow:0 8px 20px -12px rgba(26,94,230,.5)}
+.wa-pill svg{width:22px;height:22px}
+.wa-head h2{margin:14px 0 8px;font:800 clamp(2rem,5vw,3.4rem)/1.1 Outfit,"DM Sans",sans-serif;color:#0b1b4d}
+.wa-head h2 em,.wa-card h3 em,.wa-mcard h3 em{font-style:normal;color:#1a5ee6}
+.wa-sub{margin:0 auto;max-width:62ch;color:#2f3a63;font-size:1.05rem}
+.wa-head::after{content:"";display:block;width:60px;height:5px;border-radius:5px;background:#1a5ee6;margin:18px auto 0}
+.wa-stage{display:grid;margin-top:28px}
+.wa-card{grid-area:1/1;position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;padding:30px 38px 30px 26px;border-radius:30px;background:#fff;border:1px solid #e3ebfb;box-shadow:0 26px 50px -26px rgba(26,94,230,.45);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .5s,transform .5s,visibility .5s}
+.wa-card.on{opacity:1;visibility:visible;transform:none}
+.wa-wave{position:absolute;left:-60px;bottom:-70px;width:420px;height:170px;border-radius:50%;background:linear-gradient(90deg,#cfe0ff,rgba(207,224,255,0));pointer-events:none}
+.wa-dotsbg{position:absolute;left:24px;top:22px;width:110px;height:86px;background:radial-gradient(#b4c9f2 1.7px,transparent 2.2px) 0 0/16px 16px;pointer-events:none}
+.wa-corner{position:absolute;top:-30px;right:-14px;width:150px;height:118px;border-radius:50%;background:#e4eeff;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 18px 34px}
+.wa-corner svg{width:52px;height:52px}
+/* clickable megaphone */
+.wa-art{position:relative;z-index:1;flex:none;width:230px;height:230px;border:0;padding:0;cursor:pointer;font:inherit;border-radius:50%;background:radial-gradient(circle at 40% 40%,#eaf1ff,#dbe8ff);display:grid;place-items:center;animation:waf 4s ease-in-out infinite alternate}
+.wa-art svg{width:86%;height:86%;transition:transform .3s}
+.wa-art:hover svg{transform:scale(1.07) rotate(-4deg)}
+.wa-art:focus-visible{outline:3px solid #1a5ee6;outline-offset:4px}
+.wa-art::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #1a5ee6;opacity:0;animation:wapulse 2.6s ease-out infinite;pointer-events:none}
+@keyframes waf{to{transform:translateY(-6px)}}
+@keyframes wapulse{0%{transform:scale(.92);opacity:.5}100%{transform:scale(1.12);opacity:0}}
+.wa-hint{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:#1a5ee6;color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap;box-shadow:0 8px 16px -8px #1a5ee6}
+.wa-body{position:relative;z-index:1;flex:1;min-width:0}
+.wa-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:#eaf1ff;color:#1a5ee6;font-weight:700}
+.wa-tag svg{width:18px;height:18px}
+.wa-card h3{margin:14px 0 8px;font:800 clamp(1.7rem,3.6vw,2.7rem)/1.1 Outfit,"DM Sans",sans-serif;color:#0b1b4d}
+.wa-card p{margin:0;max-width:56ch;color:#2f3a63;font-size:1.1rem;line-height:1.5;overflow-wrap:anywhere}
+.wa-chips{list-style:none;display:flex;flex-wrap:wrap;margin:20px 0 0;padding:0}
+.wa-chips li{display:flex;align-items:center;gap:12px;padding:0 22px;border-left:1px solid #d6e0f5;font-size:.95rem;color:#1b2650;line-height:1.25}
+.wa-chips li:first-child{padding-left:0;border-left:0}
+.wa-ci{flex:none;width:52px;height:52px;border-radius:14px;background:#eaf1ff;display:grid;place-items:center;color:#1a5ee6}
+.wa-ci svg{width:26px;height:26px;stroke:currentColor}
+.wa-chips li:nth-child(2) .wa-ci svg{stroke:none}
+.wa-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:22px}
+.wa-date{display:inline-flex;align-items:center;gap:10px;color:#4a5578;font-size:1rem}
+.wa-date svg{width:22px;height:22px;color:#1a5ee6}
+.wa-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;background:linear-gradient(135deg,#1a5ee6,#0a3fb8);color:#fff!important;font-weight:700;font-size:1.05rem;text-decoration:none;box-shadow:0 14px 24px -12px #1a5ee6;transition:transform .15s,box-shadow .15s}
+.wa-btn:hover{transform:translateY(-2px);box-shadow:0 18px 28px -12px #1a5ee6}
+.wa-btn svg{width:18px;height:18px}
+.wa-dots{grid-area:2/1;display:flex;justify-content:center;gap:10px;margin-top:22px}
+.wa-dots button{width:13px;height:13px;padding:0;border:0;border-radius:50%;background:#c3cbe4;cursor:pointer;transition:all .25s}
+.wa-dots button.on{background:#1a5ee6;transform:scale(1.15)}
+/* details popup */
+.wa-modal{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:16px;background:rgba(10,20,50,.6);backdrop-filter:blur(4px);animation:wam .2s}
+.wa-modal[hidden]{display:none}
+@keyframes wam{from{opacity:0}}
+.wa-mcard{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;padding:30px 28px 26px;border-radius:26px;background:linear-gradient(160deg,#fff 55%,#eaf1ff);box-shadow:0 30px 70px -20px rgba(10,30,90,.55);animation:wamp .35s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes wamp{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.wa-mx{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#eaf1ff;color:#1a5ee6;font-size:22px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+.wa-mx:hover{background:#1a5ee6;color:#fff}
+.wa-mcard h3{margin:12px 0 8px;font:800 clamp(1.5rem,4vw,2.1rem)/1.15 Outfit,"DM Sans",sans-serif;color:#0b1b4d}
+.wa-mcard p{margin:0;color:#2f3a63;line-height:1.55;overflow-wrap:anywhere}
+.wa-media{margin-top:16px}
+.wa-media iframe,.wa-media video,.wa-media img{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;object-fit:contain}
+.wa-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 0}
+.wa-info div{padding:10px 14px;border-radius:14px;background:#eef3ff}
+.wa-info dt{font-size:.78rem;font-weight:600;color:#5b6690}
+.wa-info dd{margin:2px 0 0;font-weight:700;color:#0b1b4d}
+.wa-mcard .wa-btn{margin-top:20px}
+body.dark .wa-card{background:#151b30;border-color:#2a3558}
+body.dark .wa-head h2,body.dark .wa-card h3,body.dark .wa-mcard h3,body.dark .wa-info dd{color:#eef2ff}
+body.dark .wa-sub,body.dark .wa-card p,body.dark .wa-date,body.dark .wa-chips li,body.dark .wa-mcard p,body.dark .wa-info dt{color:#aab4d6}
+body.dark .wa-pill,body.dark .wa-tag,body.dark .wa-ci,body.dark .wa-corner,body.dark .wa-info div,body.dark .wa-mx{background:#1b2a4d}
+body.dark .wa-mcard{background:linear-gradient(160deg,#151b30 55%,#1b2a4d)}
+@media(max-width:900px){
+ .wa-card{flex-direction:column;text-align:center;padding:26px 20px;gap:18px}
+ .wa-art{width:170px;height:170px}
+ .wa-corner{width:110px;height:88px;padding:0 0 12px 24px}.wa-corner svg{width:38px;height:38px}
+ .wa-chips{justify-content:center;gap:12px 0}
+ .wa-chips li{padding:0 14px}
+ .wa-foot{justify-content:center;flex-direction:column;align-items:center}
+ .wa-pillrow::before,.wa-pillrow::after{display:none}
+}
+@media(max-width:520px){.wa-chips li{border-left:0;padding:0 8px}.wa-ci{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.wa-card,.wa-art,.wa-modal,.wa-mcard{transition:none;animation:none}.wa-art::after{animation:none}}
+</style>
+<script>
+(function(){
+var s=document.querySelector("[data-wa]");if(!s)return;
+/* carousel */
+var c=s.querySelectorAll(".wa-card"),d=s.querySelectorAll(".wa-dots button"),i=0,t;
+function go(n){i=(n+c.length)%c.length;c.forEach(function(x,k){x.classList.toggle("on",k===i)});d.forEach(function(x,k){x.classList.toggle("on",k===i)})}
+function run(){if(c.length<2||matchMedia("(prefers-reduced-motion:reduce)").matches)return;clearInterval(t);t=setInterval(function(){go(i+1)},6000)}
+d.forEach(function(b,k){b.addEventListener("click",function(){go(k);run()})});
+s.addEventListener("mouseenter",function(){clearInterval(t)});s.addEventListener("mouseleave",run);run();
+/* details popup */
+var m=document.getElementById("wa-modal"),body=m.querySelector(".wa-mbody"),last=null;
+function open(btn){var tp=btn.closest(".wa-card").querySelector("template.wa-tpl");if(!tp)return;
+ last=btn;body.innerHTML="";body.appendChild(tp.content.cloneNode(true));m.hidden=false;
+ document.documentElement.style.overflow="hidden";clearInterval(t);m.querySelector(".wa-mx").focus()}
+function shut(){m.hidden=true;body.innerHTML="";document.documentElement.style.overflow="";run();if(last)last.focus()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-wa-open]");
+ if(b){open(b);return}
+ if(!m.hidden&&(e.target===m||e.target.closest(".wa-mx")))shut()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden)shut()});
+})();
+</script>
+<?php } ?>
 
 <!-- promo cards: join the family / refer / trusted profile -->
 <section class="wm-ads" aria-label="Join Workonnect">
