@@ -409,7 +409,7 @@ var $=function(i){return document.getElementById(i)},box=$("waiMsgs"),tx=$("waiT
 var lang="en",speak=false,busy=false,hist=[],viaVoice=false,lastChips=[],speaking=false,revealing=false,revTimer=null,finishRev=null;
 try{lang=localStorage.getItem("wai_lang")||"en";if(!/^(en|kn|hi)$/.test(lang))lang="en";speak=localStorage.getItem("wai_spk")=="1"}catch(e){}
 var LC={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
-var SET={dark:false,big:false,sound:true,speed:1,voice:{}},unread=0,viewing=false,lastAsk=null,SUPPORT_URL="";/* SUPPORT_URL: set e.g. "contact.php" to open your support page; empty = ask the assistant */
+var SET={dark:false,big:false,sound:true,speed:1,voice:{}},unread=0,viewing=false,lastAsk=null,SUPPORT_URL="",FEEDBACK_URL="ai_chat.php";/* FEEDBACK_URL: where feedback is posted (default: the same ai_chat.php) *//* SUPPORT_URL: set e.g. "contact.php" to open your support page; empty = ask the assistant */
 try{var _s=JSON.parse(localStorage.getItem("wai_set")||"{}");for(var _k in _s)if(_k in SET)SET[_k]=_s[_k];if(!SET.voice||typeof SET.voice!="object")SET.voice={}}catch(e){}
 function saveSet(){try{localStorage.setItem("wai_set",JSON.stringify(SET))}catch(e){}}
 function applySet(){root.classList.toggle("dark",!!SET.dark);root.classList.toggle("big",!!SET.big)}
@@ -683,8 +683,8 @@ function fbq(){try{return JSON.parse(localStorage.getItem("wai_fbq")||"[]")}catc
 function fbsave(q){try{localStorage.setItem("wai_fbq",JSON.stringify(q.slice(-50)))}catch(e){}}
 var fbBusy=false;
 function flushFb(){if(fbBusy)return;var q=fbq();if(!q.length)return;fbBusy=true;var p=q[0];
- fetch("ai_chat.php",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":CSRF},body:JSON.stringify(Object.assign({action:"feedback"},p)),credentials:"same-origin"})
-  .then(function(r){return r.json()}).then(function(j){fbBusy=false;if(j&&j.ok){var l=fbq().filter(function(x){return x.fid!=p.fid||x.n!=p.n});fbsave(l);flushFb()}}).catch(function(){fbBusy=false})}
+ fetch(FEEDBACK_URL,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":CSRF},body:JSON.stringify(Object.assign({action:"feedback"},p)),credentials:"same-origin"})
+  .then(function(r){return r.json()}).then(function(j){fbBusy=false;if(!(j&&j.ok))console.warn("WorkOnnect AI: feedback was not saved by the server (it will retry). Check that ai_chat.php includes ai_feedback.php. Server said:",j);if(j&&j.ok){var l=fbq().filter(function(x){return x.fid!=p.fid||x.n!=p.n});fbsave(l);flushFb()}}).catch(function(){fbBusy=false})}
 function sendFb(p){p.lang=lang;p.page=location.pathname;p.n=Date.now();var q=fbq().filter(function(x){return !(x.fid==p.fid&&x.n!=p.n&&false)});q.push(p);fbsave(q);flushFb()}
 function newFid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function prevQuestion(m){var e=m.previousElementSibling;while(e){if(e.classList&&e.classList.contains("u"))return e.dataset.text||"";e=e.previousElementSibling}return""}
