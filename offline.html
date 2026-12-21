@@ -1,4 +1,160 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline - Workonnect</title>
-<style>body{font-family:Poppins,Arial,sans-serif;background:linear-gradient(180deg,#e3eff1,#f3f8f9);display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;color:#222}
-.c{background:#fff;padding:36px;border-radius:16px;box-shadow:0 10px 30px #1a6b7c22;max-width:340px}h1{color:#1a6b7c;margin:0 0 8px}button{background:#FF9800;color:#fff;border:0;padding:10px 22px;border-radius:8px;font:inherit;cursor:pointer}</style></head>
-<body><div class="c"><div style="font-size:48px"><span class="material-icons mi">wifi</span></div><h1>You are offline</h1><p>Check your internet connection and try again. / ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.</p><button onclick="location.reload()">Try again</button></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a6b7c">
+<title>Offline - Workonnect</title>
+<style>
+:root{
+  --bg:#e8f2f4; --surface:#ffffff; --ink:#16282c; --muted:#4d6469;
+  --teal:#1a6b7c; --teal-soft:#c9e2e7; --orange:#ff9800; --orange-ink:#1d1300;
+  --shadow:0 18px 50px rgba(26,107,124,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c181b; --surface:#14262a; --ink:#e7f2f4; --muted:#9bb6bb;
+    --teal:#56b9cc; --teal-soft:#244650; --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; min-height:100%; display:flex; align-items:center; justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));
+  background:var(--bg); color:var(--ink); overflow:hidden; position:relative;
+  font-family:"Poppins",system-ui,-apple-system,"Segoe UI","Noto Sans Kannada","Nirmala UI",Roboto,Arial,sans-serif;
+}
+/* drifting background shapes */
+.blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; pointer-events:none}
+.b1{width:340px;height:340px;background:var(--teal-soft);top:-90px;left:-80px;animation:drift1 14s ease-in-out infinite alternate}
+.b2{width:300px;height:300px;background:var(--orange);opacity:.22;bottom:-100px;right:-70px;animation:drift2 17s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(70px,50px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-60px,-40px) scale(1.15)}}
+
+.card{
+  position:relative; z-index:1; width:100%; max-width:400px; text-align:center;
+  background:var(--surface); border-radius:24px; padding:32px 28px 30px; box-shadow:var(--shadow);
+}
+.scene{width:100%; height:auto; display:block; margin:0 auto 6px}
+h1{margin:10px 0 8px; font-size:1.75rem; line-height:1.15; letter-spacing:-.02em; color:var(--teal)}
+p{margin:0 auto; max-width:30ch; font-size:.97rem; line-height:1.6; color:var(--muted)}
+.kn{margin-top:6px}
+button{
+  margin-top:24px; min-width:168px; min-height:46px; padding:12px 26px; border:0; border-radius:999px;
+  background:var(--orange); color:var(--orange-ink); font:inherit; font-weight:600; cursor:pointer;
+  box-shadow:0 8px 20px rgba(255,152,0,.35); transition:transform .15s ease, box-shadow .15s ease, opacity .15s;
+}
+button:hover{transform:translateY(-2px); box-shadow:0 12px 24px rgba(255,152,0,.4)}
+button:active{transform:translateY(0) scale(.98)}
+button:focus-visible{outline:3px solid var(--teal); outline-offset:3px}
+button[disabled]{opacity:.75; cursor:progress; transform:none}
+.status{min-height:1.4em; margin-top:14px; font-size:.85rem; color:var(--muted)}
+
+/* scene: nodes, line, sparks */
+.node{transform-box:fill-box; transform-origin:center; animation:float 4s ease-in-out infinite}
+.node.r{animation-delay:-2s}
+@keyframes float{50%{transform:translateY(-5px)}}
+.line{stroke:var(--teal); stroke-width:4; stroke-linecap:round; fill:none}
+.gap-mark{stroke:var(--orange); stroke-width:3; stroke-linecap:round; animation:flicker 2.4s steps(1) infinite}
+@keyframes flicker{0%,58%,64%,70%,100%{opacity:1}61%,67%{opacity:.15}}
+.ring{fill:none; stroke:var(--orange); stroke-width:2; transform-box:fill-box; transform-origin:center; animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.spark{fill:var(--orange); animation:sparkL 2.4s ease-in infinite}
+.spark.r{animation-name:sparkR; animation-delay:1.2s}
+@keyframes sparkL{0%{transform:translateX(0);opacity:0}15%{opacity:1}75%{transform:translateX(52px);opacity:1}100%{transform:translateX(58px);opacity:0}}
+@keyframes sparkR{0%{transform:translateX(0);opacity:0}15%{opacity:1}75%{transform:translateX(-52px);opacity:1}100%{transform:translateX(-58px);opacity:0}}
+.bridge{stroke:var(--orange); stroke-width:4; stroke-linecap:round; fill:none; stroke-dasharray:80; stroke-dashoffset:80; transition:stroke-dashoffset .7s ease}
+.signal path{stroke:var(--teal); stroke-width:3; stroke-linecap:round; fill:none; opacity:.25}
+.signal circle{fill:var(--teal)}
+
+body.connected .bridge{stroke-dashoffset:0}
+body.connected .spark,body.connected .ring,body.connected .gap-mark{animation:none; opacity:0}
+body.connected h1{color:var(--orange)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="blob b1" aria-hidden="true"></div>
+<div class="blob b2" aria-hidden="true"></div>
+
+<main class="card">
+  <svg class="scene" viewBox="0 0 320 150" role="img" aria-label="Two connected points with a broken link between them">
+    <!-- link pieces -->
+    <path class="line" d="M82 75H128"/>
+    <path class="line" d="M192 75H238"/>
+    <path class="bridge" d="M128 75H192"/>
+
+    <!-- gap indicator -->
+    <circle class="ring" cx="160" cy="75" r="9"/>
+    <path class="gap-mark" d="M154 69l12 12M166 69l-12 12"/>
+
+    <!-- sparks trying to cross -->
+    <circle class="spark" cx="96" cy="75" r="4"/>
+    <circle class="spark r" cx="224" cy="75" r="4"/>
+
+    <!-- left node: person -->
+    <g class="node">
+      <circle cx="52" cy="75" r="30" fill="var(--teal)"/>
+      <circle cx="52" cy="66" r="8" fill="#fff"/>
+      <path d="M37 90c2-9 8-13 15-13s13 4 15 13" fill="#fff"/>
+    </g>
+    <!-- right node: work -->
+    <g class="node r">
+      <circle cx="268" cy="75" r="30" fill="var(--teal)"/>
+      <rect x="254" y="66" width="28" height="19" rx="4" fill="#fff"/>
+      <path d="M262 66v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#fff" stroke-width="3"/>
+      <rect x="254" y="74" width="28" height="3" fill="var(--teal)" opacity=".35"/>
+    </g>
+
+    <!-- wifi-off hint -->
+    <g class="signal" transform="translate(160 128)">
+      <path d="M-18 -8a26 26 0 0 1 36 0"/>
+      <path d="M-11 0a15 15 0 0 1 22 0"/>
+      <circle cx="0" cy="8" r="3"/>
+    </g>
+  </svg>
+
+  <h1 id="title">You’re offline</h1>
+  <p>Workonnect needs the internet to load jobs. Check your Wi‑Fi or mobile data.</p>
+  <p class="kn" lang="kn">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.</p>
+
+  <button id="retry" type="button">Try again</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+(function(){
+  var btn=document.getElementById('retry'), status=document.getElementById('status'), title=document.getElementById('title');
+  var busy=false;
+
+  function connected(){
+    document.body.classList.add('connected');
+    title.textContent='Back online';
+    status.textContent='Reconnecting… / ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…';
+    setTimeout(function(){location.reload()},1000);
+  }
+
+  function check(){
+    if(busy) return;
+    busy=true; btn.disabled=true; btn.textContent='Checking…'; status.textContent='';
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=setTimeout(function(){ctrl&&ctrl.abort()},5000);
+    fetch(location.href,{method:'HEAD',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ if(r&&r.ok){connected()} else {throw new Error('bad')} })
+      .catch(function(){
+        status.textContent='Still offline. Check your connection and try again.';
+        btn.disabled=false; btn.textContent='Try again'; busy=false;
+      })
+      .then(function(){clearTimeout(timer)});
+  }
+
+  btn.addEventListener('click',check);
+  window.addEventListener('online',connected);
+})();
+</script>
+</body>
+</html>
