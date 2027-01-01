@@ -8,6 +8,7 @@ if (me() && me()["role"] == "admin") {
         ["disputes.php", "balance", "Disputes"],
         ["verifications.php", "fact_check", "Verifications"],
         ["complaints.php", "report", "Complaints"],
+        ["admin_ai_feedback.php", "rate_review", "AI Feedback"],
         ["announcements.php", "campaign", "Announcements"],
         ["categories.php", "category", "Categories"],
         ["coupons.php", "local_offer", "Coupons"],
@@ -22,7 +23,7 @@ if (me() && me()["role"] == "admin") {
 #wkTools .box { width:560px; max-width:100%; max-height:85vh; overflow-y:auto; box-sizing:border-box; padding:20px; border-radius:18px;
   background:#fff; color:#1e293b; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:wkPop .25s ease both; }
 #wkTools .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:1.2rem; font-weight:700; }
-#wkTools button { width:38px; height:38px; margin:0; padding:0; display:grid; place-items:center; border:0; border-radius:10px; background:#f1f5f9; color:#1e293b; box-shadow:none; cursor:pointer; }
+#wkTools button { width:38px; height:38px; margin:0; padding:0; display:grid; place-items:center; border:0; border-radius:10px; background:#2563eb; color:#fff; box-shadow:none; cursor:pointer; }
 #wkTools .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:0; }
 html body #wkTools .grid a { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 8px; border:1px solid #e5e9f2; border-radius:14px;
   background:#fff; color:#1e293b; font-weight:600; text-decoration:none; text-align:center; transition:transform .2s, border-color .2s; }
