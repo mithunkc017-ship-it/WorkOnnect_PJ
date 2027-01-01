@@ -844,15 +844,29 @@ function head($t)
                 '<a href="disputes.php"><span class="material-icons mi">balance</span>Disputes</a>' .
                 '<a href="verifications.php"><span class="material-icons mi">fact_check</span>Verifications</a>' .
                 '<a href="complaints.php"><span class="material-icons mi">report</span>Complaints</a>' .
-                '<a href="admin_ai_feedback.php"><span class="material-icons mi">rate_review</span>AI Feedback</a>' .
+
                 '<a href="announcements.php"><span class="material-icons mi">campaign</span>Announcements</a>' .
-                '<a href="log.php"><span class="material-icons mi">history</span>Activity</a>' .
+                // '<a href="log.php"><span class="material-icons mi">history</span>Activity</a>' .
                 '<a href="dash.php" id="admBtn" onclick="return window.admTog ? admTog() : true"><span class="material-icons mi">apps</span>More Tools</a>';
         }
         echo '<a href="account_settings.php"><span class="material-icons mi">settings</span>Settings</a>';
-        echo '<a href="logout.php"><span class="material-icons mi">logout</span>' .
-            t("Logout") .
-            "</a>";
+                if ($u["role"] == "admin") {
+            echo '<a href="logout.php"><span class="material-icons mi">logout</span>' .
+                t("Logout") .
+                "</a>";
+            // keep admin Logout in its row under Settings
+            echo '<style>
+html body nav a[href="logout.php"][href][href][href]{
+  position:relative!important;inset:auto!important;float:none!important;
+  transform:none!important;translate:none!important;order:0!important;
+  visibility:visible!important;opacity:1!important;
+  display:flex!important;align-items:center!important;align-self:stretch!important;
+  width:auto!important;height:auto!important;margin:0!important;
+}
+</style>';
+        } else {
+            echo logout_button();
+        }
     } else {
         echo '<a href="login.php"><span class="material-icons mi">login</span>' .
             t("Login") .
@@ -880,7 +894,10 @@ function foot()
     $isAuth = !empty($GLOBALS["wk_auth"]);
     echo '</main><footer>© Workonnect – Final Year BCA Project · <a href="#" id="inst" hidden><span class="material-icons mi">install_mobile</span> Install app</a></footer>';
     if (!$isHome && !$isAuth) {
-        echo '<style>#cb{position:fixed;right:18px;bottom:18px;z-index:9}#cw{display:none;width:300px;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;margin-bottom:8px}#cw header{background:#1a6b7c;color:#fff;padding:10px;border-radius:10px 10px 0 0}#cm{height:240px;overflow:auto;padding:8px;font-size:14px}#cm p{margin:6px 0;padding:6px 10px;border-radius:8px;background:#eef3ff}#cm p.me{background:#fff3e0;text-align:right}#cw input{margin:0;border-radius:0 0 10px 10px}</style>
+        echo '<style>#cb{position:fixed;right:18px;bottom:18px;z-index:9}#cw{display:none;width:300px;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;margin-bottom:8px}#cw header{background:#1a6b7c;color:#fff;padding:10px;border-radius:10px 10px 0 0}#cm{height:240px;overflow:auto;padding:8px;font-size:14px}#cm p{margin:6px 0;padding:6px 10px;border-radius:8px;background:#eef3ff}#cm p.me{background:#fff3e0;text-align:right}#cw input{margin:0;border-radius:0 0 10px 10px}/* space between Dark mode and Logout */
+html body nav a[href*="logout.php"][href][href][href][href]{
+  margin-top:24px!important;
+}</style>
 <div id="cb"><div id="cw"><header><span class="material-icons mi">smart_toy</span> Workonnect Assistant</header><div id="cm"><p>Hi! Ask me how to post a job, send offers, pay or track progress.</p></div><input id="ci" placeholder="Type and press Enter"></div><button onclick="cw.style.display=cw.style.display==\'block\'?\'none\':\'block\'"><span class="material-icons mi">chat</span> Chat</button></div>';
     }
     echo '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");var DP;addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;var i=document.getElementById("inst");i.hidden=false;i.onclick=function(){DP.prompt();return false}});';
@@ -975,6 +992,30 @@ html body a[href*="logout.php"][href]:hover{
 })();
 </script>
 
+<script>
+// sidebar: keep Logout at the bottom
+(function(){
+  var nav=document.querySelector("body>nav"); if(!nav) return;
+  var box=nav.querySelector(":scope>div"); if(!box) return;
+  var link=box.querySelector('a[href*="logout.php"],form[action*="logout.php"]'); if(!link) return;
+  var item=link; while(item.parentNode!==box) item=item.parentNode;
+  function css(el,o){for(var k in o){ if(o[k]) el.style.setProperty(k,o[k],"important"); else el.style.removeProperty(k); }}
+  function place(){
+    if(box.lastElementChild!==item) box.appendChild(item);
+    var r=nav.getBoundingClientRect();
+    var side=r.height>=innerHeight*0.8 && r.width<innerWidth*0.5;
+    css(nav,{"display":side?"flex":"","flex-direction":side?"column":""});
+    css(box,{"display":side?"flex":"","flex-direction":side?"column":"","flex":side?"1 0 auto":""});
+    css(item,{"margin-top":side?"auto":""});
+  }
+  place();
+  addEventListener("load",place);
+  addEventListener("resize",place);
+  new MutationObserver(place).observe(box,{childList:true});
+  new MutationObserver(place).observe(nav,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
 HTML;
 include __DIR__ . "/wk_tools.php";
 include __DIR__ . "/wk_prefs.php";
@@ -982,6 +1023,7 @@ include __DIR__ . "/wk_prefs.php";
 }
 
 require_once __DIR__ . "/dash_lib.php";
+require_once __DIR__ . "/logout_button.php";
 require_once __DIR__ . "/login_otp.php";
 require_once __DIR__ . "/notif_lib.php";
 require_once __DIR__ . "/payment_flow.php";
